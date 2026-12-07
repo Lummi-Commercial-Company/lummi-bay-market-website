@@ -3,6 +3,7 @@ import { CACHE_TAGS } from './cache-tags'
 import { listContentFiles, readContentFile } from './content'
 import { splitFrontmatter } from './frontmatter'
 import { asRowLayouts } from './promo-rows'
+import { REWARDS_PAGE_FILE, rewardsPageFrom, type RewardsPageDoc } from './rewards-page'
 import type { InfoPageDoc, MainPageDoc, PageBlock, PageCtaButton, PageDoc, PageFaqItem } from './types'
 
 /**
@@ -315,4 +316,17 @@ export async function getInfoPages(): Promise<InfoPageDoc[]> {
 
 export async function getInfoPage(slug: string): Promise<InfoPageDoc | undefined> {
   return (await getInfoPages()).find((page) => page.slug === slug)
+}
+
+/* ===========================================================================
+   The /rewards page's words — the `rewardsPage` collection (one document)
+   =========================================================================== */
+
+export async function getRewardsPage(): Promise<RewardsPageDoc> {
+  'use cache'
+  cacheTag(CACHE_TAGS.pages)
+  cacheLife('max')
+  const raw = await readContentFile(REWARDS_PAGE_FILE)
+  if (raw === null) console.error(`[rewards] content/${REWARDS_PAGE_FILE} is missing; showing the defaults`)
+  return rewardsPageFrom(raw)
 }

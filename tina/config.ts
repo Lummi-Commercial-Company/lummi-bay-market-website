@@ -1216,6 +1216,43 @@ const motifGroupFields: TinaField[] = [
   },
 ]
 
+/**
+ * The words on /rewards — one document, content/rewards/rewards.mdx. Staff edit
+ * it; they cannot add a second one or delete it (owner, 7 Dec 2026). The page's
+ * address, app buttons and price block are not here on purpose: the buttons are
+ * Settings → Rewards app links, and the rest belongs to the route.
+ */
+const rewardsPage: Collection = {
+  name: 'rewardsPage',
+  label: 'Rewards page',
+  path: 'content/rewards',
+  format: 'mdx',
+  match: { include: 'rewards' },
+  ui: { allowedActions: { create: false, delete: false } },
+  fields: [
+    { type: 'string', name: 'title', label: 'Page title', required: true, isTitle: true },
+    {
+      type: 'string',
+      name: 'intro',
+      label: 'Intro sentence',
+      description: 'One sentence under the title, above the app download buttons.',
+      ui: { component: 'textarea' },
+    },
+    {
+      type: 'string',
+      name: 'seoDescription',
+      label: 'Search result description',
+      description: 'The short summary search engines show under the page title.',
+      ui: { component: 'textarea' },
+    },
+    {
+      ...pageBodyField,
+      description:
+        'How the programme works: enrolling, earning, spending, questions and fine print. It renders under the app download buttons. A quote (the " button) shows as a shaded box — use it for fine print.',
+    } as TinaField,
+  ],
+}
+
 const settings: Collection = {
   name: 'settings',
   label: 'Site Settings',
@@ -1566,6 +1603,6 @@ export default defineConfig({
   schema: {
     // The order of the CMS menu (owner's order, 30 Sep 2026). Site settings is
     // global, so Tina always lists it under SITE rather than here.
-    collections: [mainPages, fuelPrices, promos, infoPages, locations, tenants, pages, settings],
+    collections: [mainPages, fuelPrices, promos, infoPages, locations, tenants, pages, rewardsPage, settings],
   },
 })
