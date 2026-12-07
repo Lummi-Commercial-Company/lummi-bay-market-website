@@ -52,9 +52,54 @@ export default async function RewardsPage() {
           ) : null}
         </ul>
 
+        {/* Programme facts from the 2025 LBM Rewards brochure. Kept informational
+            on purpose: how it works, not a sales pitch (owner, 7 Dec 2026). */}
+        <h2 className={styles.sectionStart}>How to enroll</h2>
+        <ul>
+          <li>Online at lbmrewards.com</li>
+          <li>In the Lummi Bay Market Rewards app</li>
+          <li>
+            By phone: <a href="tel:+18447704526">844-770-4LBM (844-770-4526)</a>,
+            5am&ndash;5pm Pacific, Monday&ndash;Friday
+          </li>
+        </ul>
+
+        <h2>Earning points</h2>
+        <p>
+          At checkout, show your LBM Rewards card, scan the virtual card in the app, or
+          enter your enrolled 10-digit phone number. Points are added on every eligible
+          purchase:
+        </p>
+        <ul>
+          <li>1 point per gallon of fuel</li>
+          <li>1 point per $1 spent in the store</li>
+        </ul>
+
+        <h2>Spending points</h2>
+        <p>
+          You must be enrolled to redeem. Points are redeemed inside the store with the
+          cashier at any participating location: tell the cashier at the start of your
+          purchase that you would like to use your points. Points you have, up to the
+          total of your purchase, are applied to the sale.
+        </p>
+
+        <h2>Questions</h2>
+        <h3>When can I start earning?</h3>
+        <p>As soon as you pick up a card and make a qualifying purchase.</p>
+        <h3>Do points expire?</h3>
+        <p>Yes, after one year of inactivity.</p>
+        <h3>What if I lose my card?</h3>
+        <p>
+          If your card is enrolled, pick up a new card at a participating location and
+          call the number on the back. Points from your old card are moved to the new one.
+        </p>
+        <h3>How do I check my balance?</h3>
+        <p>Any time, at lbmrewards.com or in the app.</p>
+
         <p className={styles.note}>
-          Phase 3 replaces this copy and adds the official store badges. The app terms
-          and privacy policy live at /privacy, which the app stores require — ADR 0026.
+          Keep your account information up to date. Some exclusions may apply. A card
+          must be enrolled to redeem points. Points are not redeemable for cash. See a
+          cashier for details, or call 844-770-4LBM (844-770-4526).
         </p>
       </div>
 
