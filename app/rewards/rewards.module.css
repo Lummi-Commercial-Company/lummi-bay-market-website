@@ -1,0 +1,109 @@
+/* /rewards — the card, the intro and the app buttons (owner, 8 Dec 2026). */
+
+.hero {
+  display: grid;
+  gap: var(--sp-5);
+  margin-top: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .hero {
+    grid-template-columns: 240px 1fr;
+    align-items: center;
+    gap: var(--sp-6);
+  }
+  .card {
+    margin-inline: 0;
+  }
+}
+
+/* The card art as-is, with a slight tilt and a shadow that follows its rounded
+   corners (drop-shadow, not box-shadow: the corners are transparent). */
+.card {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin-inline: auto;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 10px 18px rgb(20 57 107 / 0.22)) drop-shadow(0 2px 4px rgb(20 57 107 / 0.14));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 0.25s ease;
+  }
+  .hero:hover .card {
+    transform: rotate(-2deg) translateY(-2px);
+  }
+}
+
+.heroText {
+  min-width: 0;
+}
+
+.lead p {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.lead p + p {
+  margin-top: var(--sp-2);
+}
+
+.stores {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+}
+
+/* Navy, the brand's primary; bone text on it. 56px tall, well past the 44px
+   tap target. Full width on a phone so either is easy to hit with a thumb. */
+.store {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 56px;
+  min-width: 190px;
+  padding: 8px 26px;
+  border-radius: 99px;
+  background: var(--lb-navy);
+  color: var(--lb-bone);
+  text-decoration: none;
+  box-shadow: 0 0 0 2px var(--lb-teal) inset, 0 3px 0 var(--lb-navy-deep);
+}
+
+.store:hover {
+  background: var(--lb-navy-deep);
+  color: #fff;
+}
+
+.store:focus-visible {
+  outline: 3px solid var(--lb-teal);
+  outline-offset: 3px;
+}
+
+.storeSmall {
+  font: 500 0.75rem/1.2 var(--ff-body);
+  letter-spacing: 0.04em;
+  opacity: 0.9;
+}
+
+.storeBig {
+  font: 700 1.25rem/1.15 var(--ff-display);
+}
+
+@media (max-width: 559px) {
+  .stores li {
+    flex: 1 1 100%;
+  }
+  .store {
+    width: 100%;
+    align-items: center;
+  }
+}

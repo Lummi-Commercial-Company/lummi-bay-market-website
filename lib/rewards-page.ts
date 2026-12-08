@@ -1,44 +1,30 @@
-import { splitFrontmatter } from './frontmatter.ts'
+/**
+ * /rewards is a document in the CMS **Pages** list — content/pages/rewards.mdx —
+ * rendered by its own route rather than by app/[slug], because the route adds
+ * what a document cannot hold: the app-store buttons (Settings → Rewards app
+ * links) and the LBM Rewards card (owner, 8 Dec 2026).
+ *
+ * Pure, so it can be tested.
+ */
+export const REWARDS_SLUG = 'rewards'
+
+/** Used only if content/pages/rewards.mdx is missing or has no title. */
+export const DEFAULT_REWARDS_TITLE = 'Lummi Bay Market Rewards'
+
+const NOT_A_PARAGRAPH = /^\s*(#|[-*+]\s|\d+[.)]\s|>|-{3,}|\*{3,}|_{3,})/
 
 /**
- * The words on /rewards — the `rewardsPage` collection, one document at
- * content/rewards/rewards.mdx, so staff change them in the CMS rather than a
- * developer changing the page (owner, 7 Dec 2026).
- *
- * Only the words. The app-store buttons stay in Settings → Rewards app links
- * and the price block stays in the route, so a document cannot lose either.
- * A missing or unreadable file falls back to the title and intro the page
- * shipped with, and an empty body: the page still renders its buttons.
- *
- * Pure, so it can be tested; the cached read is `getRewardsPage()` in
- * lib/pages.ts beside the other page documents.
+ * The page text's opening paragraph(s) — everything before the first heading,
+ * list or quote — become the intro beside the card and above the buttons; the
+ * rest renders below. So in the CMS: "the words before your first heading sit
+ * next to the card".
  */
-export interface RewardsPageDoc {
-  title: string
-  intro: string
-  seoDescription: string
-  body: string
-}
-
-export const REWARDS_PAGE_FILE = 'rewards/rewards.mdx'
-
-export const DEFAULT_REWARDS_PAGE: RewardsPageDoc = {
-  title: 'Lummi Bay Market Rewards',
-  intro: 'Earn on fuel and in the store, and get member offers at all three locations.',
-  seoDescription: 'The Lummi Bay Market rewards app — points on fuel and in the store.',
-  body: '',
-}
-
-const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
-
-/** Pure: the file's text → the page's words, defaults where a field is blank. */
-export function rewardsPageFrom(raw: string | null): RewardsPageDoc {
-  if (raw === null) return DEFAULT_REWARDS_PAGE
-  const { data, body } = splitFrontmatter(raw)
-  return {
-    title: text(data.title) || DEFAULT_REWARDS_PAGE.title,
-    intro: text(data.intro) || DEFAULT_REWARDS_PAGE.intro,
-    seoDescription: text(data.seoDescription) || DEFAULT_REWARDS_PAGE.seoDescription,
-    body,
+export function splitLead(body: string): { lead: string; rest: string } {
+  const chunks = body.replace(/\r\n/g, '\n').trim().split(/\n\s*\n/)
+  let i = 0
+  for (const chunk of chunks) {
+    if (chunk.trim() === '' || NOT_A_PARAGRAPH.test(chunk)) break
+    i++
   }
+  return { lead: chunks.slice(0, i).join('\n\n'), rest: chunks.slice(i).join('\n\n') }
 }
