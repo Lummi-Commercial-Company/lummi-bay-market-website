@@ -2,26 +2,26 @@
   "linkLocations": true,
   "locations": {
     "exit-260": {
-      "regular": 3.55,
-      "diesel": 5.55,
+      "regular": 3.59,
+      "diesel": 5.69,
       "def": 2.99,
       "updated": "10/28/2026"
     },
     "minimart": {
-      "regular": 3.55,
-      "diesel": 5.55,
+      "regular": 3.59,
+      "diesel": 5.69,
       "def": 2.99,
       "updated": "10/29/2026"
     },
     "fishermans-cove": {
-      "regular": 3.55,
-      "diesel": 5.55,
+      "regular": 3.59,
+      "diesel": 5.69,
       "def": 2.99,
       "updated": "10/28/2026"
     }
   },
   "truckStop": {
-    "diesel": 6.99,
+    "diesel": 5.55,
     "def": 2.99,
     "updated": "10/29/2026"
   }
