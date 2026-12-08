@@ -4,12 +4,18 @@ import styles from '../page.module.css'
 import { FuelPriceBlock, FuelPriceBlockFallback } from '@/components/fuel/FuelPriceBlock'
 import { FuelPriceRail } from '@/components/fuel/FuelPriceRail'
 import { PromoSlot } from '@/components/promos/PromoRegion'
+import sectionStyles from '@/components/pages/PageSections.module.css'
+import { Markdown } from '@/lib/markdown'
+import { getRewardsPage } from '@/lib/pages'
 import { getSettings } from '@/lib/settings'
 
-export const metadata: Metadata = {
-  title: 'Rewards',
-  description: 'The Lummi Bay Market rewards app — points on fuel and in the store.',
-  alternates: { canonical: '/rewards' },
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getRewardsPage()
+  return {
+    title: 'Rewards',
+    description: page.seoDescription,
+    alternates: { canonical: '/rewards' },
+  }
 }
 
 /**
@@ -17,20 +23,25 @@ export const metadata: Metadata = {
  * site: the header pill, this page, and the footer. Nowhere else (ADR 0006).
  * No loyalty logic is built here — the programme lives in the app.
  *
+ * The words — title, intro and the text under the buttons — are a CMS document,
+ * content/rewards/rewards.mdx ("Rewards page" in the CMS), so staff change
+ * them without a developer (owner, 7 Dec 2026). The buttons come from
+ * Settings → Rewards app links; the price block stays here.
+ *
  * It carries the price block like every other page (ADR 0005). This page was
  * the one that did not, which since 18 Sep 2026 also left it with no route to
  * /fuel-prices at all — the panel's "All prices" link is now the only one
  * (ADR 0008, amended).
  */
 export default async function RewardsPage() {
-  const { rewards } = await getSettings()
+  const [{ rewards }, page] = await Promise.all([getSettings(), getRewardsPage()])
 
   return (
     <div className={styles.pagegrid}>
       <div className={styles.maincol}>
-        <h1>Lummi Bay Market Rewards</h1>
+        <h1>{page.title}</h1>
         <p className={styles.lede}>
-          Earn on fuel and in the store, and get member offers at all three locations.
+          {page.intro}
         </p>
 
         <ul className={styles.badges}>
@@ -52,10 +63,7 @@ export default async function RewardsPage() {
           ) : null}
         </ul>
 
-        <p className={styles.note}>
-          Phase 3 replaces this copy and adds the official store badges. The app terms
-          and privacy policy live at /privacy, which the app stores require — ADR 0026.
-        </p>
+        <Markdown source={page.body} className={`${sectionStyles.prose} ${styles.sectionStart}`} />
       </div>
 
       {/* The same price block every other page carries. Subject defaults to the

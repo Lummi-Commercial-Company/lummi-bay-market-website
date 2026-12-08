@@ -124,6 +124,11 @@
   color: var(--ink-soft);
 }
 
+/* The first heading after a page's lede + badges: room so it does not sit on them. */
+.sectionStart {
+  margin-top: var(--sp-6);
+}
+
 .badges {
   list-style: none;
   display: flex;
