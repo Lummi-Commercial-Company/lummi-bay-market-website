@@ -3,7 +3,6 @@ import { CACHE_TAGS } from './cache-tags'
 import { listContentFiles, readContentFile } from './content'
 import { splitFrontmatter } from './frontmatter'
 import { asRowLayouts } from './promo-rows'
-import { REWARDS_PAGE_FILE, rewardsPageFrom, type RewardsPageDoc } from './rewards-page'
 import type { InfoPageDoc, MainPageDoc, PageBlock, PageCtaButton, PageDoc, PageFaqItem } from './types'
 
 /**
@@ -42,6 +41,14 @@ const RESERVED_SLUGS = new Set([
 
 /** `/privacy` is a permanent URL in two app store listings (ADR 0026). */
 export const PRIVACY_SLUG = 'privacy'
+
+/**
+ * Documents in content/pages that a route of their own renders. They are edited
+ * in the CMS Pages list like any page, but app/[slug] does not serve them and
+ * getPages() does not list them, so nothing shows them twice. Each slug here is
+ * also in RESERVED_SLUGS; being listed here is what stops that being an error.
+ */
+const ROUTE_OWNED_SLUGS = new Set(['rewards'])
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -189,6 +196,7 @@ export async function getPages(): Promise<PageDoc[]> {
 
   for (const file of files) {
     const slug = file.replace(/\.mdx?$/, '')
+    if (ROUTE_OWNED_SLUGS.has(slug)) continue
     if (RESERVED_SLUGS.has(slug)) {
       console.error(
         `[pages] content/pages/${file} uses the reserved address "/${slug}", which another route already owns. It will not render. Rename the file.`
@@ -318,15 +326,21 @@ export async function getInfoPage(slug: string): Promise<InfoPageDoc | undefined
   return (await getInfoPages()).find((page) => page.slug === slug)
 }
 
-/* ===========================================================================
-   The /rewards page's words — the `rewardsPage` collection (one document)
-   =========================================================================== */
-
-export async function getRewardsPage(): Promise<RewardsPageDoc> {
+/**
+ * A Pages document that its own route renders (ROUTE_OWNED_SLUGS) — today only
+ * /rewards. Undefined when the file is missing or has no title; the route then
+ * falls back rather than 404ing a page the header links to on every screen.
+ */
+export async function getRouteOwnedPage(slug: string): Promise<PageDoc | undefined> {
   'use cache'
   cacheTag(CACHE_TAGS.pages)
   cacheLife('max')
-  const raw = await readContentFile(REWARDS_PAGE_FILE)
-  if (raw === null) console.error(`[rewards] content/${REWARDS_PAGE_FILE} is missing; showing the defaults`)
-  return rewardsPageFrom(raw)
+  if (!ROUTE_OWNED_SLUGS.has(slug)) return undefined
+  const raw = await readContentFile(`pages/${slug}.mdx`)
+  if (!raw) {
+    console.error(`[pages] content/pages/${slug}.mdx is missing; /${slug} shows its fallback`)
+    return undefined
+  }
+  const { data, body } = splitFrontmatter(raw)
+  return toPage(slug, data, body) ?? undefined
 }

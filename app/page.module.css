@@ -124,32 +124,6 @@
   color: var(--ink-soft);
 }
 
-/* The first heading after a page's lede + badges: room so it does not sit on them. */
-.sectionStart {
-  margin-top: var(--sp-6);
-}
-
-.badges {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin: var(--sp-4) 0 0;
-  padding: 0;
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid rgb(28 78 143 / 0.35);
-  border-radius: 999px;
-  background: var(--lb-paper);
-  padding: 6px 12px;
-  font: 500 0.8125rem/1 var(--ff-body);
-  color: var(--lb-ink);
-}
-
 .dl {
   margin: var(--sp-5) 0 0;
   display: grid;

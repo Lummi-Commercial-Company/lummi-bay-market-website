@@ -1,26 +1,31 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { DEFAULT_REWARDS_PAGE, REWARDS_PAGE_FILE, rewardsPageFrom } from './rewards-page.ts'
+import { splitFrontmatter } from './frontmatter.ts'
+import { REWARDS_SLUG, splitLead } from './rewards-page.ts'
 
-/** /rewards reads its words from the CMS document (owner, 7 Dec 2026). */
-test('the shipped document gives the page its title, intro and programme text', () => {
-  const page = rewardsPageFrom(readFileSync(`content/${REWARDS_PAGE_FILE}`, 'utf8'))
-  assert.equal(page.title, 'Lummi Bay Market Rewards')
-  assert.match(page.intro, /^Earn on fuel/)
+/** /rewards is a document in the CMS Pages list (owner, 8 Dec 2026). */
+test('the Rewards document lives in content/pages with a title and the programme text', () => {
+  const { data, body } = splitFrontmatter(readFileSync(`content/pages/${REWARDS_SLUG}.mdx`, 'utf8'))
+  assert.equal(data.title, 'Lummi Bay Market Rewards')
   for (const heading of ['## How to enroll', '## Earning points', '## Spending points', '## Questions']) {
-    assert.ok(page.body.includes(heading), `body is missing "${heading}"`)
+    assert.ok(body.includes(heading), `body is missing "${heading}"`)
   }
-  assert.ok(!page.body.includes('Phase 3'), 'the developer placeholder is gone')
+  const { lead, rest } = splitLead(body)
+  assert.match(lead, /^Earn on fuel/)
+  assert.ok(rest.startsWith('## How to enroll'))
 })
 
-test('a missing file falls back to the defaults, so the page still renders', () => {
-  assert.deepEqual(rewardsPageFrom(null), DEFAULT_REWARDS_PAGE)
+test('the words before the first heading are the intro; the rest renders below', () => {
+  assert.deepEqual(splitLead('One.\n\nTwo.\n\n## H\n\nThree.'), { lead: 'One.\n\nTwo.', rest: '## H\n\nThree.' })
 })
 
-test('a blank title or intro falls back field by field; the body is kept as written', () => {
-  const page = rewardsPageFrom("---\ntitle: ''\nintro: Staff wrote this\n---\n\nBody text.\n")
-  assert.equal(page.title, DEFAULT_REWARDS_PAGE.title)
-  assert.equal(page.intro, 'Staff wrote this')
-  assert.equal(page.body.trim(), 'Body text.')
+test('text that opens with a heading, list or quote has no intro and loses nothing', () => {
+  for (const body of ['## H\n\nText.', '- a\n- b', '> fine print']) {
+    assert.deepEqual(splitLead(body), { lead: '', rest: body })
+  }
+})
+
+test('an empty body gives an empty intro and an empty rest', () => {
+  assert.deepEqual(splitLead(''), { lead: '', rest: '' })
 })
