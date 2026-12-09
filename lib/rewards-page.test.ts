@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { splitFrontmatter } from './frontmatter.ts'
-import { REWARDS_SLUG, splitLead } from './rewards-page.ts'
+import { DEFAULT_REWARDS_CARD, REWARDS_SLUG, rewardsCardFrom, splitLead } from './rewards-page.ts'
 
 /** /rewards is a document in the CMS Pages list (owner, 8 Dec 2026). */
 test('the Rewards document lives in content/pages with a title and the programme text', () => {
@@ -28,4 +28,36 @@ test('text that opens with a heading, list or quote has no intro and loses nothi
 
 test('an empty body gives an empty intro and an empty rest', () => {
   assert.deepEqual(splitLead(''), { lead: '', rest: '' })
+})
+
+/** The card picture is set in Settings → Rewards (owner, 9 Dec 2026). */
+test('the card picture comes from Settings when it is a file on this site', () => {
+  assert.deepEqual(rewardsCardFrom({ cardImage: '/uploads/new-card.png', cardAlt: 'New card' }), {
+    src: '/uploads/new-card.png',
+    alt: 'New card',
+  })
+})
+
+test('a blank picture or description falls back to the shipped card', () => {
+  assert.deepEqual(rewardsCardFrom({}), DEFAULT_REWARDS_CARD)
+  assert.deepEqual(rewardsCardFrom({ cardImage: '  ', cardAlt: '' }), DEFAULT_REWARDS_CARD)
+})
+
+test('an outside address is never drawn: the shipped card shows instead', () => {
+  const quiet = console.error
+  console.error = () => {}
+  try {
+    for (const cardImage of ['https://example.com/x.png', '//example.com/x.png', 'javascript:alert(1)']) {
+      assert.equal(rewardsCardFrom({ cardImage }).src, DEFAULT_REWARDS_CARD.src, cardImage)
+    }
+  } finally {
+    console.error = quiet
+  }
+})
+
+test('the shipped Settings name the shipped card, and that file exists', () => {
+  const settings = JSON.parse(readFileSync('content/settings/site.json', 'utf8'))
+  const card = rewardsCardFrom(settings.rewards)
+  assert.equal(card.src, DEFAULT_REWARDS_CARD.src)
+  assert.ok(existsSync(`public${card.src}`), `public${card.src} is missing`)
 })

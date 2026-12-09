@@ -1297,10 +1297,24 @@ const settings: Collection = {
     {
       type: 'object',
       name: 'rewards',
-      label: 'Rewards app links',
+      label: 'Rewards page: app links and card',
       fields: [
         { type: 'string', name: 'appStoreUrl', label: 'Apple App Store link' },
         { type: 'string', name: 'playStoreUrl', label: 'Google Play link' },
+        {
+          type: 'image',
+          name: 'cardImage',
+          label: 'LBM Rewards card picture',
+          description:
+            'The card shown beside the intro on the Rewards page, about 240px wide and slightly tilted. A PNG with a transparent background and rounded corners looks best; a wide card shape (about 8 wide by 5 tall) fits the space. Leave empty to show the standard LBM Rewards card.',
+        },
+        {
+          type: 'string',
+          name: 'cardAlt',
+          label: 'Describe the card picture',
+          description:
+            'One short phrase for people using a screen reader, for example "The LBM Rewards card". Leave empty to use that.',
+        },
       ],
     },
     {

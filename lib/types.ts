@@ -137,7 +137,7 @@ export interface PageBackdropSettings {
 }
 
 export interface SiteSettings {
-  rewards: { appStoreUrl: string; playStoreUrl: string }
+  rewards: { appStoreUrl: string; playStoreUrl: string; cardImage: string; cardAlt: string }
   footer: {
     /**
      * Every link in the four columns, in order, each placed under one column
