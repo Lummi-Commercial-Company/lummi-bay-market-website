@@ -28,3 +28,23 @@ export function splitLead(body: string): { lead: string; rest: string } {
   }
   return { lead: chunks.slice(0, i).join('\n\n'), rest: chunks.slice(i).join('\n\n') }
 }
+
+/** The card art shipped with the site, used when Settings names none. */
+export const DEFAULT_REWARDS_CARD = { src: '/brand/lbm-rewards-card.png', alt: 'The LBM Rewards card' }
+
+/**
+ * The card picture from Settings → Rewards (owner, 9 Dec 2026). Only a path on
+ * this site is used — the image optimiser serves nothing else (next.config.js,
+ * no remotePatterns) — so a blank or outside address falls back to the shipped
+ * card, and an outside one is reported rather than drawn.
+ */
+export function rewardsCardFrom(rewards: { cardImage?: string; cardAlt?: string }): { src: string; alt: string } {
+  const src = (rewards.cardImage ?? '').trim()
+  const alt = (rewards.cardAlt ?? '').trim() || DEFAULT_REWARDS_CARD.alt
+  if (!src) return { src: DEFAULT_REWARDS_CARD.src, alt }
+  if (!src.startsWith('/') || src.startsWith('//')) {
+    console.error(`[rewards] card picture "${src}" is not a file on this site; showing the default card`)
+    return { src: DEFAULT_REWARDS_CARD.src, alt }
+  }
+  return { src, alt }
+}

@@ -10,7 +10,7 @@ import sectionStyles from '@/components/pages/PageSections.module.css'
 import { PromoSlot } from '@/components/promos/PromoRegion'
 import { excerptFromMarkdown, Markdown } from '@/lib/markdown'
 import { getRouteOwnedPage } from '@/lib/pages'
-import { DEFAULT_REWARDS_TITLE, REWARDS_SLUG, splitLead } from '@/lib/rewards-page'
+import { DEFAULT_REWARDS_TITLE, REWARDS_SLUG, rewardsCardFrom, splitLead } from '@/lib/rewards-page'
 import { getSettings } from '@/lib/settings'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,13 +33,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * (owner, 8 Dec 2026): the title, the text and any extra sections are staff's.
  * The opening paragraph(s) of the text, before the first heading, sit beside
  * the card and above the buttons (lib/rewards-page.ts). This route adds only
- * what a document cannot hold: the LBM Rewards card art, the app-store buttons
- * (Settings → Rewards app links) and the price block every page carries
+ * what a document cannot hold: the LBM Rewards card picture and the app-store
+ * buttons (both Settings → Rewards) and the price block every page carries
  * (ADR 0005, ADR 0008).
  */
 export default async function RewardsPage() {
   const [{ rewards }, page] = await Promise.all([getSettings(), getRouteOwnedPage(REWARDS_SLUG)])
   const { lead, rest } = splitLead(page?.body ?? '')
+  const card = rewardsCardFrom(rewards)
 
   const promoSlot = (
     <PromoSlot target={{ key: `pages/${REWARDS_SLUG}`, allowAllInterior: page?.showPromos ?? false }} rows={page?.promoRows} />
@@ -52,8 +53,8 @@ export default async function RewardsPage() {
 
         <div className={r.hero}>
           <Image
-            src="/brand/lbm-rewards-card.png"
-            alt="The LBM Rewards card"
+            src={card.src}
+            alt={card.alt}
             width={686}
             height={433}
             sizes="(min-width: 640px) 260px, 240px"

@@ -30,7 +30,7 @@ const ALLOWED_PLATFORMS = new Set(['facebook', 'instagram', 'yelp'])
 const SOCIAL_ORDER = ['facebook', 'instagram', 'yelp']
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  rewards: { appStoreUrl: '', playStoreUrl: '' },
+  rewards: { appStoreUrl: '', playStoreUrl: '', cardImage: '', cardAlt: '' },
   footer: {
     links: [...DEFAULT_FOOTER_LINKS],
     privacy: { ...DEFAULT_PRIVACY_LINK },
@@ -83,6 +83,9 @@ export async function getSettings(): Promise<SiteSettings> {
     rewards: {
       appStoreUrl: String(rewards.appStoreUrl ?? ''),
       playStoreUrl: String(rewards.playStoreUrl ?? ''),
+      // Checked where it is drawn (lib/rewards-page.ts rewardsCardFrom).
+      cardImage: String(rewards.cardImage ?? ''),
+      cardAlt: String(rewards.cardAlt ?? ''),
     },
     footer: {
       // Checked on the way in: a link naming another Lummi business, or with

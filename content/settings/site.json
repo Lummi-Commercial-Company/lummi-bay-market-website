@@ -10,7 +10,9 @@
   ],
   "rewards": {
     "appStoreUrl": "https://apps.apple.com/us/app/lummi-bay-market/id6744988483",
-    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rovertown.lummi"
+    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rovertown.lummi",
+    "cardImage": "/brand/lbm-rewards-card.png",
+    "cardAlt": "The LBM Rewards card"
   },
   "footer": {
     "links": [
