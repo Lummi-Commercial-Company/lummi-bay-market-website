@@ -66,26 +66,44 @@ export default async function RewardsPage() {
             <Markdown source={lead} className={r.lead} />
 
             {rewards.appStoreUrl || rewards.playStoreUrl ? (
-              <ul className={r.stores} aria-label="Download the app">
-                {rewards.appStoreUrl ? (
-                  <li>
-                    <a className={r.store} href={rewards.appStoreUrl} target="_blank" rel="noopener noreferrer">
-                      <span className={r.storeSmall}>Download for</span>
-                      <span className={r.storeBig}>iPhone</span>
-                      <span className="visually-hidden">(opens the App Store in a new tab)</span>
-                    </a>
-                  </li>
-                ) : null}
-                {rewards.playStoreUrl ? (
-                  <li>
-                    <a className={r.store} href={rewards.playStoreUrl} target="_blank" rel="noopener noreferrer">
-                      <span className={r.storeSmall}>Download for</span>
-                      <span className={r.storeBig}>Android</span>
-                      <span className="visually-hidden">(opens Google Play in a new tab)</span>
-                    </a>
-                  </li>
-                ) : null}
-              </ul>
+              <>
+                {/* The stores' own badges, unaltered (public/brand/badges/README.md). */}
+                <ul className={r.stores} aria-label="Download the app">
+                  {rewards.appStoreUrl ? (
+                    <li>
+                      <a className={r.store} href={rewards.appStoreUrl} target="_blank" rel="noopener noreferrer">
+                        <Image
+                          src="/brand/badges/app-store-badge.svg"
+                          alt="Download on the App Store (opens in a new tab)"
+                          width={120}
+                          height={40}
+                          unoptimized
+                          className={r.badgeApple}
+                        />
+                      </a>
+                    </li>
+                  ) : null}
+                  {rewards.playStoreUrl ? (
+                    <li>
+                      <a className={r.store} href={rewards.playStoreUrl} target="_blank" rel="noopener noreferrer">
+                        <Image
+                          src="/brand/badges/google-play-badge.png"
+                          alt="Get it on Google Play (opens in a new tab)"
+                          width={564}
+                          height={168}
+                          className={r.badgeGoogle}
+                        />
+                      </a>
+                    </li>
+                  ) : null}
+                </ul>
+                <p className={r.trademarks}>
+                  {rewards.appStoreUrl
+                    ? 'Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. '
+                    : null}
+                  {rewards.playStoreUrl ? 'Google Play and the Google Play logo are trademarks of Google LLC.' : null}
+                </p>
+              </>
             ) : null}
           </div>
         </div>
