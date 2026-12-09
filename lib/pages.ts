@@ -3,6 +3,7 @@ import { CACHE_TAGS } from './cache-tags'
 import { listContentFiles, readContentFile } from './content'
 import { splitFrontmatter } from './frontmatter'
 import { asRowLayouts } from './promo-rows'
+import { ROUTE_OWNED_SLUGS } from './route-page'
 import type { InfoPageDoc, MainPageDoc, PageBlock, PageCtaButton, PageDoc, PageFaqItem } from './types'
 
 /**
@@ -42,13 +43,11 @@ const RESERVED_SLUGS = new Set([
 /** `/privacy` is a permanent URL in two app store listings (ADR 0026). */
 export const PRIVACY_SLUG = 'privacy'
 
-/**
- * Documents in content/pages that a route of their own renders. They are edited
- * in the CMS Pages list like any page, but app/[slug] does not serve them and
- * getPages() does not list them, so nothing shows them twice. Each slug here is
- * also in RESERVED_SLUGS; being listed here is what stops that being an error.
- */
-const ROUTE_OWNED_SLUGS = new Set(['rewards'])
+// ROUTE_OWNED_SLUGS (lib/route-page.ts): documents in content/pages that a route
+// of their own renders. Edited in the CMS Pages list like any page, but
+// app/[slug] does not serve them and getPages() does not list them, so nothing
+// shows them twice. Each is also in RESERVED_SLUGS; being route-owned is what
+// stops that being an error.
 
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -327,9 +326,9 @@ export async function getInfoPage(slug: string): Promise<InfoPageDoc | undefined
 }
 
 /**
- * A Pages document that its own route renders (ROUTE_OWNED_SLUGS) — today only
- * /rewards. Undefined when the file is missing or has no title; the route then
- * falls back rather than 404ing a page the header links to on every screen.
+ * A Pages document that its own route renders (ROUTE_OWNED_SLUGS): /rewards,
+ * /locations, /truck-stop and /fuel-prices. Undefined when the file is missing
+ * or has no title; the route then falls back rather than 404ing a page the header links to on every screen.
  */
 export async function getRouteOwnedPage(slug: string): Promise<PageDoc | undefined> {
   'use cache'

@@ -43,7 +43,7 @@ export default async function RewardsPage() {
   const card = rewardsCardFrom(rewards)
 
   const promoSlot = (
-    <PromoSlot target={{ key: `pages/${REWARDS_SLUG}`, allowAllInterior: page?.showPromos ?? false }} rows={page?.promoRows} />
+    <PromoSlot target={{ key: `pages/${REWARDS_SLUG}`, allowAllInterior: page?.showPromos ?? true }} rows={page?.promoRows} />
   )
 
   return (
