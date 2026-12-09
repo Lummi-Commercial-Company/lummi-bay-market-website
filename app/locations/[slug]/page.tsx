@@ -9,8 +9,11 @@ import { AmenityBadges } from '@/components/locations/AmenityBadges'
 import { InsideLinks } from '@/components/locations/InsideLinks'
 import { LiveHours } from '@/components/locations/LiveHours'
 import { LocationList } from '@/components/locations/LocationList'
+import { PageBlocks } from '@/components/pages/PageBlocks'
+import sectionStyles from '@/components/pages/PageSections.module.css'
 import { PromoSlot } from '@/components/promos/PromoRegion'
 import { getLocation, getLocations } from '@/lib/locations'
+import { Markdown } from '@/lib/markdown'
 import { JsonLd, locationJsonLd } from '@/lib/structured-data'
 import type { LocationSlug } from '@/lib/types'
 
@@ -67,6 +70,9 @@ export default async function LocationPage({
           </div>
         ) : null}
 
+        {/* Location Details → "About this store": the store's own words, and
+            any buttons written into them. Nothing when it is empty. */}
+        {location.body?.trim() ? <Markdown source={location.body} className={`${sectionStyles.prose} ${styles.locAbout}`} /> : null}
       </div>
 
       <FuelPriceRail>
@@ -122,6 +128,10 @@ export default async function LocationPage({
         {/* Parts of this store with their own page — the Liquor Store at
             Exit 260 (Location Details → "Also inside this location"). */}
         <InsideLinks location={location} />
+
+        {/* Location Details → "Buttons and extra sections": a button row to a
+            food menu, a block of text, a banner — the Pages vocabulary. */}
+        <PageBlocks blocks={location.blocks} />
 
         {/* The page's own card is dropped and the label reads "Our other
             locations"; the Truck Stop callout stays on Exit 260 (ADR 0009). */}

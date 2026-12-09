@@ -12,7 +12,7 @@ import { DateField, DateTimeField } from './fields/date-field'
 import { onOffField } from './fields/on-off-field'
 import { HeadlineField } from './fields/promo-status'
 import { warnWhenCmsUpdated } from './fields/stale-cms'
-import { RichTextWithLinksField } from './fields/rich-text-links'
+import { RichTextWithLinksField, SiteLinkField } from './fields/rich-text-links'
 import { arrangeSiteMenu } from './fields/site-menu'
 
 /**
@@ -138,6 +138,31 @@ const hoursOverridesField: TinaField = {
 }
 
 /**
+ * A button inside a block of text (owner, 9 Dec 2026): "Food menu →" in the
+ * middle of a store's description. Tina writes it into the text as
+ * `<Button label="…" href="…" />` on its own line, and lib/markdown.tsx draws
+ * it — the only tag that reader understands; anything else stays plain text.
+ */
+const buttonFields: TinaField[] = [
+  { type: 'string', name: 'label', label: 'Button text', required: true },
+  {
+    type: 'string',
+    name: 'href',
+    label: 'Where it goes',
+    description: 'Pick a page on this site (a food menu made under Pages, a location…), or type a full address starting with https://.',
+    required: true,
+    ui: { component: SiteLinkField },
+  },
+]
+
+const textButtonTemplate: Template = {
+  name: 'Button',
+  label: 'Button',
+  // isTitle: the card in the text reads "Button: Food menu", not just "Button".
+  fields: [{ ...buttonFields[0], isTitle: true } as TinaField, buttonFields[1] as TinaField],
+}
+
+/**
  * The closed set of page blocks. Adding to this list is an engineering change,
  * on purpose: a page built from arbitrary HTML is a page that can lose the
  * header, the footer or the waterline.
@@ -152,8 +177,9 @@ const pageBlocks: Template[] = [
         type: 'rich-text',
         name: 'body',
         label: 'Text',
-        description: 'Headings, paragraphs, lists and links.',
+        description: 'Headings, paragraphs, lists, links and buttons.',
         isBody: false,
+        templates: [textButtonTemplate],
         ui: { component: RichTextWithLinksField },
       },
     ],
@@ -276,12 +302,10 @@ const pageBlocks: Template[] = [
         type: 'object',
         name: 'buttons',
         label: 'Buttons',
+        description: 'Buttons side by side, for example "Food menu" and "Order ahead". Each goes to a page made under Pages, or to any web address.',
         list: true,
         ui: { itemProps: (item) => ({ label: item?.label ?? 'New button' }) },
-        fields: [
-          { type: 'string', name: 'label', label: 'Button text', required: true },
-          { type: 'string', name: 'href', label: 'Where it goes', required: true },
-        ],
+        fields: buttonFields,
       },
     ],
   },
@@ -333,6 +357,7 @@ const pageBodyField: TinaField = {
   description:
     'The main text of this page — headings, paragraphs, lists and links. It renders directly under the page title, above any extra sections below.',
   isBody: true,
+  templates: [textButtonTemplate],
   // Tina's editor plus a Links panel: Tina 3.14 cannot edit or remove an
   // existing link itself (tina/fields/rich-text-links.tsx).
   ui: { component: RichTextWithLinksField },
@@ -507,6 +532,27 @@ const locations: Collection = {
       list: true,
       ui: { itemProps: (item) => ({ label: item?.page ? String(item.page).split('/').pop()?.replace(/\.mdx?$/, '') : 'Choose a page' }) },
       fields: [{ type: 'reference', name: 'page', label: 'Page', collections: ['pages'] }],
+    },
+    {
+      // The store's own words on its page (owner, 9 Dec 2026), under the name
+      // and photo. Buttons can sit inside it — "Food menu", "Order ahead".
+      type: 'rich-text',
+      name: 'body',
+      label: 'About this store (text on its page)',
+      description:
+        'A few sentences about this store for its page: what is here, what it is known for. Headings, lists, links and buttons work. Shown under the name and photo; leave it empty and the page simply has no text there.',
+      isBody: true,
+      templates: [textButtonTemplate],
+      ui: { component: RichTextWithLinksField },
+    },
+    {
+      type: 'object',
+      name: 'blocks',
+      label: 'Buttons and extra sections (on its page)',
+      description:
+        'Added under the store’s address, hours and phone. Pick "Button row" for buttons to a food menu or any page made under Pages.',
+      list: true,
+      templates: pageBlocks,
     },
     {
       type: 'object',

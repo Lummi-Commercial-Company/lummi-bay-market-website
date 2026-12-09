@@ -75,8 +75,10 @@ export interface LocationDoc {
   inside: string[]
   truckStop?: TruckStopRecord
   hero?: { image?: string; alt?: string }
-  /** MDX body, unparsed. Not rendered in Phase 1. */
+  /** "About this store": the words on its page, Markdown (buttons included, lib/text-buttons.ts). */
   body?: string
+  /** "Buttons and extra sections": rendered under the store's details. */
+  blocks: PageBlock[]
 }
 
 /** One place's posted prices. A grade absent here is a grade not sold. */
