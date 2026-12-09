@@ -3,6 +3,7 @@ import { CACHE_TAGS } from './cache-tags'
 import { listContentFiles, readContentFile } from './content'
 import { splitFrontmatter } from './frontmatter'
 import { asRowLayouts } from './promo-rows'
+import { isSafeLinkUrl } from './rich-text-links'
 import { ROUTE_OWNED_SLUGS } from './route-page'
 import type { InfoPageDoc, MainPageDoc, PageBlock, PageCtaButton, PageDoc, PageFaqItem } from './types'
 
@@ -66,8 +67,13 @@ function asCtaButtons(value: unknown): PageCtaButton[] {
     if (!record) continue
     const label = asString(record.label).trim()
     const href = asString(record.href).trim()
-    // No destination, no button. The site never renders href="#".
+    // No destination, no button. The site never renders href="#", nor an
+    // address a link in the text could not have (lib/rich-text-links.ts).
     if (!label || !href) continue
+    if (!isSafeLinkUrl(href)) {
+      console.error(`[pages] button "${label}" left out: "${href}" is not an address it can go to`)
+      continue
+    }
     out.push({ label, href })
   }
   return out

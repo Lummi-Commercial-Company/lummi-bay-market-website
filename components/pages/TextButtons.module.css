@@ -1,0 +1,51 @@
+/*
+ * Buttons written inside a block of text in the CMS (lib/text-buttons.ts).
+ * The site's primary pill — navy, bone words — at a comfortable tap size.
+ */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: var(--sp-2) 0 var(--sp-5);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--sp-5);
+  border-radius: 999px;
+  background: var(--lb-navy);
+  color: var(--lb-bone);
+  border: 2px solid var(--lb-teal);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.button:hover {
+  background: var(--lb-navy-deep);
+  color: var(--lb-bone);
+  text-decoration: underline;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--lb-teal);
+  outline-offset: 3px;
+}
+
+@media (max-width: 559px) {
+  .button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

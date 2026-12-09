@@ -5,6 +5,7 @@ import { readContentFile, listContentFiles } from './content'
 import { splitFrontmatter } from './frontmatter'
 import { isWithinWindow, storeToday, windowLengthDays } from './pacific-time'
 import { compareLocations, isUsableLocationId } from './location-order'
+import { asBlocks } from './pages'
 import type { HoursOverride, LocationDoc, LocationSlug } from './types'
 
 /**
@@ -121,6 +122,7 @@ function toLocation(data: Record<string, unknown>, body: string, fileId: string)
         : undefined,
     hero: asHero(data.hero),
     body,
+    blocks: asBlocks(data.blocks),
   }
 }
 
@@ -157,7 +159,11 @@ export async function getLiveLocations(): Promise<LocationDoc[]> {
     .map(({ values, filename }) => {
       const fileId = filename.replace(/\.mdx?$/, '')
       const id = asString(values.id) || asString(values.slug) || fileId
-      return toLocation({ ...values, id }, built.find((b) => b.id === id)?.body ?? '', fileId)
+      // Text and extra sections come from the built file too: live, a block's
+      // text arrives as the editor's tree rather than the words the site reads.
+      const file = built.find((b) => b.id === id)
+      const doc = toLocation({ ...values, id }, file?.body ?? '', fileId)
+      return doc ? { ...doc, blocks: file?.blocks ?? [] } : null
     })
     .filter((doc): doc is LocationDoc => doc !== null)
   return live.length ? live.sort(compareLocations) : built

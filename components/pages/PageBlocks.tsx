@@ -4,6 +4,7 @@ import { Suspense } from 'react'
 import { LocationContacts } from './LocationContacts'
 import { LocationsMap } from './LocationsMap'
 import styles from './PageSections.module.css'
+import buttonStyles from './TextButtons.module.css'
 import { LiveHours } from '@/components/locations/LiveHours'
 import { LocationList } from '@/components/locations/LocationList'
 import { TenantList } from '@/components/tenants/TenantList'
@@ -77,12 +78,18 @@ function PageBlockRow({ block }: { block: PageBlock }) {
 
     case 'ctaRow':
       return block.buttons.length > 0 ? (
-        <div className={styles.ctarow}>
-          {block.buttons.map((button) => (
-            <Link key={button.href} className={styles.miniPrimary} href={button.href}>
-              {button.label}
-            </Link>
-          ))}
+        <div className={buttonStyles.row}>
+          {block.buttons.map((button) =>
+            button.href.startsWith('/') || button.href.startsWith('#') ? (
+              <Link key={`${button.label}-${button.href}`} className={buttonStyles.button} href={button.href}>
+                {button.label}
+              </Link>
+            ) : (
+              <a key={`${button.label}-${button.href}`} className={buttonStyles.button} href={button.href} rel="noreferrer">
+                {button.label}
+              </a>
+            )
+          )}
         </div>
       ) : null
 

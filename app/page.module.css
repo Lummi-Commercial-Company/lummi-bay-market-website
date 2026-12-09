@@ -177,3 +177,8 @@
   color: var(--lb-navy-deep);
   font-variant-numeric: tabular-nums;
 }
+
+/* Location Details → "About this store", under the name and photo. */
+.locAbout {
+  margin: 0 0 var(--sp-5);
+}
