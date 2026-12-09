@@ -877,7 +877,8 @@ const infoPages: Collection = {
  */
 const promos: Collection = {
   name: 'promos',
-  label: 'Promo Pages',
+  // "Promo Pages" in the Site menu is the grouped screen (tina/fields/promo-pages.tsx).
+  label: 'Promo Pages: all files',
   path: 'content/promos',
   format: 'mdx',
   fields: [
