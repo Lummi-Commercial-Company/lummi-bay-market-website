@@ -62,25 +62,17 @@
   padding: 0;
 }
 
-/* Navy, the brand's primary; bone text on it. 56px tall, well past the 44px
-   tap target. Full width on a phone so either is easy to hit with a thumb. */
+/* The stores' official badges, shown at the same height (56px — past the 44px
+   tap target, and above Apple's 40px minimum), never stretched or recoloured. */
 .store {
-  display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 56px;
-  min-width: 190px;
-  padding: 8px 26px;
-  border-radius: 99px;
-  background: var(--lb-navy);
-  color: var(--lb-bone);
-  text-decoration: none;
-  box-shadow: 0 0 0 2px var(--lb-teal) inset, 0 3px 0 var(--lb-navy-deep);
+  display: inline-block;
+  border-radius: 10px;
+  line-height: 0;
+  transition: transform 0.15s ease;
 }
 
 .store:hover {
-  background: var(--lb-navy-deep);
-  color: #fff;
+  transform: translateY(-1px);
 }
 
 .store:focus-visible {
@@ -88,22 +80,35 @@
   outline-offset: 3px;
 }
 
-.storeSmall {
-  font: 500 0.75rem/1.2 var(--ff-body);
-  letter-spacing: 0.04em;
-  opacity: 0.9;
+.badgeApple,
+.badgeGoogle {
+  display: block;
+  height: 56px;
+  width: auto;
 }
 
-.storeBig {
-  font: 700 1.25rem/1.15 var(--ff-display);
+.trademarks {
+  margin: var(--sp-3) 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 52ch;
 }
 
-@media (max-width: 559px) {
-  .stores li {
-    flex: 1 1 100%;
-  }
+@media (prefers-reduced-motion: reduce) {
   .store {
-    width: 100%;
-    align-items: center;
+    transition: none;
+  }
+  .store:hover {
+    transform: none;
+  }
+}
+
+/* A phone: 48px (still past the 44px tap target and Apple's 40px minimum) so
+   both badges sit side by side on a 360px screen instead of stacking. */
+@media (max-width: 559px) {
+  .badgeApple,
+  .badgeGoogle {
+    height: 48px;
   }
 }

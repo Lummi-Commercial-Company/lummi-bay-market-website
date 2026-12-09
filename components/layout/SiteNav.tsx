@@ -11,7 +11,7 @@ import styles from './SiteHeader.module.css'
  *
  * On a phone these links are not in the header: they are behind the ☰ menu
  * (MobileMenu), because the header cannot hold the lockup, three links and the
- * Get the App pill below about 430px — which is every common phone (ADR 0029).
+ * Rewards pill below about 430px — which is every common phone (ADR 0029).
  *
  * "Locations" goes to /locations, as it always has, and also opens a list of
  * every place (owner, 2 Oct 2026; ADR 0008 amended): on hover for a mouse, and

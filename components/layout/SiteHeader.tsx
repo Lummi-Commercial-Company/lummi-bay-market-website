@@ -52,7 +52,7 @@ export async function SiteHeader() {
           <Link href="/rewards" className={styles.pill}>
             <span className={styles.pillIn}>
               <span aria-hidden="true">★</span>
-              <span className={styles.pillLong}>Get the App</span>
+              <span className={styles.pillLong}>LBM Rewards App</span>
               <span className={styles.pillShort}>App</span>
             </span>
           </Link>
