@@ -11,19 +11,87 @@ import { promoState, type PromoState } from './promos.ts'
  * Staff schedule looks in Site Settings → Holiday looks. The first one live,
  * in list order, is the one shown; none live means no decoration at all.
  *
- * A look is one of a closed list of themes, each with art in
+ * A look is one of a closed list of themes (THEMES, below), each with art in
  * public/seasonal/<theme>/. Adding a theme is an engineering change on
  * purpose: its art is drawn and reviewed once, not uploaded.
  */
+export interface ThemeArt {
+  /** What the CMS list calls it. */
+  label: string
+  /** Shapes that fall over the page, mixed; empty means nothing falls. */
+  falling: readonly string[]
+  /** A small accent beside each page's main heading. */
+  titleAccent: string
+  /** A string of bunting or garland across the top of the page, repeated. */
+  garland?: string
+  /** A small scene sitting on the top edge of the footer. */
+  footer?: string
+}
+
+/** In calendar order, as staff meet them in the CMS. */
 export const THEMES = {
+  valentines: {
+    label: "Valentine's Day — falling hearts, hearts by titles, heart garland, heart balloons",
+    falling: ['/seasonal/valentines/heart.svg', '/seasonal/valentines/heart-pink.svg'],
+    titleAccent: '/seasonal/valentines/title.svg',
+    garland: '/seasonal/valentines/garland.svg',
+    footer: '/seasonal/valentines/footer.svg',
+  },
+  stpatricks: {
+    label: "St. Patrick's Day — falling shamrocks and gold coins, green bunting, pot of gold",
+    falling: ['/seasonal/stpatricks/shamrock.svg', '/seasonal/stpatricks/coin.svg'],
+    titleAccent: '/seasonal/stpatricks/title.svg',
+    garland: '/seasonal/stpatricks/garland.svg',
+    footer: '/seasonal/stpatricks/footer.svg',
+  },
+  july4: {
+    label: '4th of July — falling stars, red, white and blue bunting, fireworks',
+    falling: ['/seasonal/july4/star-red.svg', '/seasonal/july4/star-blue.svg'],
+    titleAccent: '/seasonal/july4/title.svg',
+    garland: '/seasonal/july4/garland.svg',
+    footer: '/seasonal/july4/footer.svg',
+  },
+  laborday: {
+    label: 'Labor Day — a few gold stars, flag by titles, bunting, flag and stars',
+    falling: ['/seasonal/laborday/star.svg'],
+    titleAccent: '/seasonal/laborday/title.svg',
+    garland: '/seasonal/laborday/garland.svg',
+    footer: '/seasonal/laborday/footer.svg',
+  },
+  halloween: {
+    label: 'Halloween / Fall — falling leaves and candy corn, friendly pumpkins, pumpkin garland',
+    falling: ['/seasonal/halloween/leaf-orange.svg', '/seasonal/halloween/candy-corn.svg'],
+    titleAccent: '/seasonal/halloween/title.svg',
+    garland: '/seasonal/halloween/garland.svg',
+    footer: '/seasonal/halloween/footer.svg',
+  },
+  veterans: {
+    // Respectful on purpose: nothing falls.
+    label: 'Veterans Day — flag by titles, bunting, flag and a gold star (nothing falling)',
+    falling: [],
+    titleAccent: '/seasonal/veterans/title.svg',
+    garland: '/seasonal/veterans/garland.svg',
+    footer: '/seasonal/veterans/footer.svg',
+  },
+  thanksgiving: {
+    label: 'Thanksgiving — falling leaves, leaves and acorn by titles, leaf garland, harvest scene',
+    falling: ['/seasonal/thanksgiving/leaf-red.svg', '/seasonal/thanksgiving/leaf-gold.svg'],
+    titleAccent: '/seasonal/thanksgiving/title.svg',
+    garland: '/seasonal/thanksgiving/garland.svg',
+    footer: '/seasonal/thanksgiving/footer.svg',
+  },
   winter: {
     label: 'Winter holidays — light snowfall, holly beside page titles',
-    /** Falling flakes over the page. */
-    falling: 'snowflake',
-    /** A small sprig beside each page's main heading. */
+    falling: ['/seasonal/winter/snowflake.svg'],
     titleAccent: '/seasonal/winter/holly.svg',
   },
-} as const
+} as const satisfies Record<string, ThemeArt>
+
+/*
+ * Indigenous Peoples' Day is deliberately not here (owner, 10 Dec 2026):
+ * nothing on this site imitates Coast Salish art, so its look waits for
+ * Lummi-approved art rather than being drawn.
+ */
 
 export type ThemeId = keyof typeof THEMES
 

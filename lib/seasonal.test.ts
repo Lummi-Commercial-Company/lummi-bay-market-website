@@ -40,3 +40,18 @@ test('a row naming a theme this site does not have is skipped; unset "active" me
   assert.deepEqual(looksFrom({ seasonal: [{ theme: 'winter' }, { theme: 'nope' }] }).length, 1)
   assert.deepEqual(looksFrom({}), [])
 })
+
+test('every look names art that exists in public/, and Veterans Day has nothing falling', async () => {
+  const { existsSync } = await import('node:fs')
+  const { THEMES } = await import('./seasonal.ts')
+  for (const [id, art] of Object.entries(THEMES)) {
+    const files: string[] = [...art.falling, art.titleAccent]
+    if ('garland' in art) files.push(art.garland)
+    if ('footer' in art) files.push(art.footer)
+    for (const file of files) {
+      assert.ok(file.startsWith(`/seasonal/${id}/`), `${id}: ${file} is outside its own folder`)
+      assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${id}: ${file} is missing`)
+    }
+  }
+  assert.equal(THEMES.veterans.falling.length, 0)
+})
