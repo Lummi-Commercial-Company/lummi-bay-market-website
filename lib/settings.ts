@@ -1,3 +1,4 @@
+import { looksFrom } from './seasonal'
 import { cacheLife, cacheTag } from 'next/cache'
 import { CACHE_TAGS } from './cache-tags'
 import { readContentJson } from './content'
@@ -39,6 +40,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   social: [],
   map: { embedCode: '', stillImage: '' },
   alerts: [],
+  seasonal: [],
   backdrop: { enabled: false, opacity: 10, side: 'left', height: 100 },
   pageBackground: pageBackgroundFrom(undefined),
   promoRows: DEFAULT_PROMO_ROWS,
@@ -102,6 +104,7 @@ export async function getSettings(): Promise<SiteSettings> {
     // The list, in the order staff put it; which one shows is decided per
     // visit (components/layout/SiteAlert.tsx, lib/notices.ts).
     alerts: noticesFrom(raw),
+    seasonal: looksFrom(raw),
     backdrop: {
       image: backdrop.image ? String(backdrop.image) : undefined,
       enabled: backdrop.enabled === true,

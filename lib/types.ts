@@ -156,6 +156,8 @@ export interface SiteSettings {
   map: { embedCode: string; stillImage: string }
   /** Every saved notice, in the order staff put them. The bar shows the first live one. */
   alerts: SiteAlertDoc[]
+  /** Holiday looks, in list order (lib/seasonal.ts). */
+  seasonal: import('./seasonal').SeasonalLook[]
   backdrop: PageBackdropSettings
   /** The full-page background, tiled or filling the page (ADR 0031). */
   pageBackground: PageBackgroundSettings
