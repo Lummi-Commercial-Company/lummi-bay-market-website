@@ -129,5 +129,13 @@
       }
     ]
   },
-  "liveMainPage": "content/main-pages/home.mdx"
+  "liveMainPage": "content/main-pages/home.mdx",
+  "seasonal": [
+    {
+      "active": true,
+      "theme": "winter",
+      "startsAt": "12/01/2026",
+      "endsAt": "01/02/2027"
+    }
+  ]
 }

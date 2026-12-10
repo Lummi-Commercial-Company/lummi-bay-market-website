@@ -4,6 +4,7 @@ import './globals.css'
 import { BackToTop } from '@/components/layout/BackToTop'
 import { PageBackdrop } from '@/components/layout/PageBackdrop'
 import { PageBackground } from '@/components/layout/PageBackground'
+import { SeasonalLookSlot } from '@/components/layout/SeasonalLook'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { SiteHeader } from '@/components/layout/SiteHeader'
 import { getSettings } from '@/lib/settings'
@@ -99,6 +100,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="main">{children}</main>
 
         <SiteFooter />
+
+        {/* A holiday look, when one is scheduled (Site Settings → Holiday looks). */}
+        <SeasonalLookSlot />
 
         {/* In the layout, so no page can forget it (ADR 0011). */}
         <BackToTop headerId={HEADER_ID} />

@@ -2,6 +2,7 @@ import { defineConfig } from 'tinacms'
 import type { Collection, Template, TinaField } from 'tinacms'
 import { MOTIF_LIMITS } from '../lib/motif-check'
 import { noticeState, toNotice } from '../lib/notices'
+import { lookState, THEMES, toLook } from '../lib/seasonal'
 import { pacificStamp } from '../lib/pacific-time'
 import { OPACITY, SCALE } from '../lib/page-background'
 import { MAX_PROMO_ROWS, parseWhen, ROW_LAYOUTS } from '../lib/promos'
@@ -1338,6 +1339,59 @@ const settings: Collection = {
           label: 'Last updated (MM/DD/YYYY)',
           description: 'For example 10/05/2026.',
           ui: { component: DateField, validate: dateOnly },
+        },
+      ],
+    },
+    {
+      // Holiday looks (owner, 10 Dec 2026): a little seasonal flair on every
+      // page, scheduled like notices. The themes are a closed list with art
+      // drawn for this site (lib/seasonal.ts); nothing here touches the logo,
+      // the header motifs or the background art.
+      type: 'object',
+      name: 'seasonal',
+      label: 'Holiday looks (a little seasonal decoration on every page)',
+      description:
+        'Pick a look and the dates it runs, in Pacific time — it switches itself on and off. Schedule the whole year ahead if you like. If two overlap, the one higher in this list shows. Visitors whose phone or computer is set to reduce motion see no falling snow; the small accents by the page titles stay.',
+      list: true,
+      ui: {
+        itemProps: (item) => {
+          const look = toLook(item)
+          if (!look) return { label: 'New holiday look' }
+          const state = lookState(look, pacificStamp(new Date()))
+          const tag = { live: '● Showing now', scheduled: 'Scheduled', ended: 'Ended', off: 'Off' }[state]
+          const when = [look.startsAt, look.endsAt].filter(Boolean).join(' – ')
+          return { label: `${tag} — ${THEMES[look.theme].label.split(' — ')[0]}${when ? ` (${when})` : ''}` }
+        },
+        defaultItem: { active: true, theme: 'winter' },
+      },
+      fields: [
+        {
+          type: 'boolean',
+          name: 'active',
+          ui: { component: onOffField({ on: 'showing within its dates', off: 'not showing' }) },
+          label: 'Show this look',
+          description: 'Off takes it down straight away, whatever the dates say.',
+        },
+        {
+          type: 'string',
+          name: 'theme',
+          label: 'Look',
+          options: Object.entries(THEMES).map(([value, theme]) => ({ value, label: theme.label })),
+          required: true,
+        },
+        {
+          type: 'string',
+          name: 'startsAt',
+          label: 'Starts (MM/DD/YYYY)',
+          description: 'For example 12/01/2026. Leave blank to start as soon as it is switched on.',
+          ui: { component: DateTimeField, validate: dateOrDateTime },
+        },
+        {
+          type: 'string',
+          name: 'endsAt',
+          label: 'Ends (MM/DD/YYYY)',
+          description: 'For example 01/02/2027 runs to the end of that day. Leave blank to run until it is switched off.',
+          ui: { component: DateTimeField, validate: dateOrDateTime },
         },
       ],
     },

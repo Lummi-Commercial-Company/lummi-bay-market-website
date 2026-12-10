@@ -1,0 +1,56 @@
+/*
+ * Falling flakes for a holiday look (components/layout/SeasonalLook.tsx).
+ * Over the page and under the sticky header, and never in the way: no
+ * pointer events. Each flake falls twice and is gone — a light flurry when a
+ * page opens, not a storm for as long as somebody reads it.
+ */
+.layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 35;
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  background: no-repeat center / contain;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: 2;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--drift), 100vh, 0) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+/* Fewer flakes on a phone. */
+@media (max-width: 599px) {
+  .flake:nth-child(n + 11) {
+    display: none;
+  }
+}
+
+/* A visitor who asked for less motion gets none: the title accents stay. */
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}
