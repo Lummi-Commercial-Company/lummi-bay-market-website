@@ -48,10 +48,29 @@ test('every look names art that exists in public/, and Veterans Day has nothing 
     const files: string[] = [...art.falling, art.titleAccent]
     if ('garland' in art) files.push(art.garland)
     if ('footer' in art) files.push(art.footer)
+    if ('fallingSmall' in art) files.push(art.fallingSmall)
     for (const file of files) {
       assert.ok(file.startsWith(`/seasonal/${id}/`), `${id}: ${file} is outside its own folder`)
       assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${id}: ${file} is missing`)
     }
   }
   assert.equal(THEMES.veterans.falling.length, 0)
+})
+
+test('snow is already on screen when it arrives: every flake starts part-way down, sizes vary widely', async () => {
+  const { THEMES, fallingLayout } = await import('./seasonal.ts')
+  const flakes = fallingLayout(THEMES.winter)
+  assert.equal(flakes.length, 48)
+  for (const flake of flakes) {
+    assert.ok(flake.delay < 0, `delay ${flake.delay} should be negative`)
+    assert.ok(-flake.delay < flake.duration, 'starts within its first fall')
+    assert.ok(flake.size >= 6 && flake.size <= 32)
+  }
+  const sizes = flakes.map((flake) => flake.size)
+  assert.ok(Math.min(...sizes) <= 8 && Math.max(...sizes) >= 26, `sizes ${Math.min(...sizes)}–${Math.max(...sizes)}`)
+  assert.ok(flakes.some((flake) => flake.image.endsWith('snow-dot.svg')), 'the smallest are soft dots')
+  assert.ok(flakes.some((flake) => flake.image.endsWith('snowflake-blue.svg')), 'some flakes are pale blue')
+  // Other looks keep their defaults.
+  assert.equal(fallingLayout(THEMES.halloween).length, 22)
+  assert.equal(fallingLayout(THEMES.veterans).length, 0)
 })

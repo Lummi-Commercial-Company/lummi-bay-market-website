@@ -2,7 +2,7 @@ import { connection } from 'next/server'
 import { Suspense } from 'react'
 import styles from './SeasonalLook.module.css'
 import { pacificStamp } from '@/lib/pacific-time'
-import { liveLook, looksFrom, THEMES, type ThemeArt, type ThemeId } from '@/lib/seasonal'
+import { fallingLayout, liveLook, looksFrom, THEMES, type ThemeArt, type ThemeId } from '@/lib/seasonal'
 import { getSettings } from '@/lib/settings'
 import { liveDocument } from '@/lib/tina-live'
 
@@ -30,18 +30,6 @@ async function LiveSeasonalLook() {
   const looks = live ? looksFrom(live) : (await getSettings()).seasonal
   const look = liveLook(looks, pacificStamp(new Date()))
   return look ? <SeasonalLook theme={look.theme} /> : null
-}
-
-/** How many flakes; phones draw the first ten only (SeasonalLook.module.css). */
-const FLAKES = 22
-
-/** The same "random" layout on every visit, so the server and the page agree. */
-function seeded(seed: number) {
-  let value = seed
-  return () => {
-    value = (value * 1103515245 + 12345) % 2147483648
-    return value / 2147483648
-  }
 }
 
 /**
@@ -76,41 +64,30 @@ export function lookStyles(art: ThemeArt): string {
 
 export function SeasonalLook({ theme }: { theme: ThemeId }) {
   const art: ThemeArt = THEMES[theme]
-  const random = seeded(260)
-  const flakes = Array.from({ length: FLAKES }, (_, index) => ({
-    index,
-    left: Math.round(random() * 1000) / 10,
-    size: 10 + Math.round(random() * 12),
-    duration: 9 + Math.round(random() * 70) / 10,
-    delay: Math.round(random() * 80) / 10,
-    drift: Math.round((random() - 0.5) * 120),
-  }))
-
-  const shapes = art.falling
+  const shapes = fallingLayout(art)
 
   return (
     <>
       <style>{lookStyles(art)}</style>
       <div className={styles.layer} aria-hidden="true" data-look={theme}>
-        {shapes.length === 0
-          ? null
-          : flakes.map((flake) => (
-              <span
-                key={flake.index}
-                className={styles.flake}
-                style={
-                  {
-                    left: `${flake.left}%`,
-                    width: flake.size,
-                    height: flake.size,
-                    backgroundImage: `url(${shapes[flake.index % shapes.length]})`,
-                    animationDuration: `${flake.duration}s`,
-                    animationDelay: `${flake.delay}s`,
-                    '--drift': `${flake.drift}px`,
-                  } as React.CSSProperties
-                }
-              />
-            ))}
+        {shapes.map((shape, index) => (
+          <span
+            key={index}
+            className={styles.flake}
+            style={
+              {
+                left: `${shape.left}%`,
+                width: shape.size,
+                height: shape.size,
+                backgroundImage: `url(${shape.image})`,
+                animationDuration: `${shape.duration}s`,
+                animationDelay: `${shape.delay}s`,
+                '--drift': `${shape.drift}px`,
+                '--o': shape.opacity,
+              } as React.CSSProperties
+            }
+          />
+        ))}
       </div>
     </>
   )

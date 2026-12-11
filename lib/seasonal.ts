@@ -26,6 +26,12 @@ export interface ThemeArt {
   garland?: string
   /** A small scene sitting on the top edge of the footer. */
   footer?: string
+  /** How many fall on a desktop (phones draw half). Default 22. */
+  count?: number
+  /** Smallest and largest, in pixels. Default 10–22. */
+  sizes?: readonly [number, number]
+  /** Drawn instead of `falling` below 12px, where a detailed shape turns to mush. */
+  fallingSmall?: string
 }
 
 /** In calendar order, as staff meet them in the CMS. */
@@ -81,8 +87,12 @@ export const THEMES = {
     footer: '/seasonal/thanksgiving/footer.svg',
   },
   winter: {
-    label: 'Winter holidays — light snowfall, holly beside page titles',
-    falling: ['/seasonal/winter/snowflake.svg'],
+    label: 'Winter holidays — snowfall, holly beside page titles',
+    // White and pale-blue flakes of many sizes, plenty of them (owner, 11 Dec 2026).
+    falling: ['/seasonal/winter/snowflake.svg', '/seasonal/winter/snowflake-blue.svg'],
+    fallingSmall: '/seasonal/winter/snow-dot.svg',
+    count: 48,
+    sizes: [6, 32],
     titleAccent: '/seasonal/winter/holly.svg',
   },
 } as const satisfies Record<string, ThemeArt>
@@ -141,4 +151,55 @@ export function lookState(look: SeasonalLook, now: string): PromoState {
 /** The look to draw right now (`now` is a Pacific "YYYY-MM-DD HH:MM"), or null for none. */
 export function liveLook(looks: SeasonalLook[], now: string): SeasonalLook | null {
   return looks.find((look) => lookState(look, now) === 'live') ?? null
+}
+
+export interface FallingShape {
+  image: string
+  /** Across the page, 0–100 (%). */
+  left: number
+  size: number
+  /** Seconds for one fall from the top of the screen to the bottom. */
+  duration: number
+  /**
+   * Always negative: each one starts part of the way down, so the whole
+   * screen is already snowing the moment the layer arrives (owner, 11 Dec
+   * 2026 — a flurry that had to fall in from above took seconds to show).
+   */
+  delay: number
+  /** Sideways drift over one fall, in pixels. */
+  drift: number
+  opacity: number
+}
+
+/** The same "random" layout on every visit, so the server and the page agree. */
+function seeded(seed: number) {
+  let value = seed
+  return () => {
+    value = (value * 1103515245 + 12345) % 2147483648
+    return value / 2147483648
+  }
+}
+
+/** Where everything that falls in a look starts, how big it is and how fast it goes. */
+export function fallingLayout(art: ThemeArt): FallingShape[] {
+  if (art.falling.length === 0) return []
+  const random = seeded(260)
+  const [min, max] = art.sizes ?? [10, 22]
+  const round = (n: number) => Math.round(n * 10) / 10
+  return Array.from({ length: art.count ?? 22 }, (_, index) => {
+    // Squared, so most are small and a few are big — the way snow looks.
+    const size = Math.round(min + (max - min) * random() ** 2)
+    // Bigger ones are nearer, so they fall a little faster and show more.
+    const nearness = (size - min) / Math.max(1, max - min)
+    const duration = round(13 - 4 * nearness + random() * 3)
+    return {
+      image: size < 12 && art.fallingSmall ? art.fallingSmall : (art.falling[index % art.falling.length] as string),
+      left: round(random() * 100),
+      size,
+      duration,
+      delay: -round(random() * duration * 0.95),
+      drift: Math.round((random() - 0.5) * 120),
+      opacity: round(0.65 + 0.3 * nearness),
+    }
+  })
 }
