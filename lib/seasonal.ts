@@ -11,19 +11,97 @@ import { promoState, type PromoState } from './promos.ts'
  * Staff schedule looks in Site Settings → Holiday looks. The first one live,
  * in list order, is the one shown; none live means no decoration at all.
  *
- * A look is one of a closed list of themes, each with art in
+ * A look is one of a closed list of themes (THEMES, below), each with art in
  * public/seasonal/<theme>/. Adding a theme is an engineering change on
  * purpose: its art is drawn and reviewed once, not uploaded.
  */
+export interface ThemeArt {
+  /** What the CMS list calls it. */
+  label: string
+  /** Shapes that fall over the page, mixed; empty means nothing falls. */
+  falling: readonly string[]
+  /** A small accent beside each page's main heading. */
+  titleAccent: string
+  /** A string of bunting or garland across the top of the page, repeated. */
+  garland?: string
+  /** A small scene sitting on the top edge of the footer. */
+  footer?: string
+  /** How many fall on a desktop (phones draw half). Default 22. */
+  count?: number
+  /** Smallest and largest, in pixels. Default 10–22. */
+  sizes?: readonly [number, number]
+  /** Drawn instead of `falling` below 12px, where a detailed shape turns to mush. */
+  fallingSmall?: string
+}
+
+/** In calendar order, as staff meet them in the CMS. */
 export const THEMES = {
+  valentines: {
+    label: "Valentine's Day — falling hearts, hearts by titles, heart garland, heart balloons",
+    falling: ['/seasonal/valentines/heart.svg', '/seasonal/valentines/heart-pink.svg'],
+    titleAccent: '/seasonal/valentines/title.svg',
+    garland: '/seasonal/valentines/garland.svg',
+    footer: '/seasonal/valentines/footer.svg',
+  },
+  stpatricks: {
+    label: "St. Patrick's Day — falling shamrocks and gold coins, green bunting, pot of gold",
+    falling: ['/seasonal/stpatricks/shamrock.svg', '/seasonal/stpatricks/coin.svg'],
+    titleAccent: '/seasonal/stpatricks/title.svg',
+    garland: '/seasonal/stpatricks/garland.svg',
+    footer: '/seasonal/stpatricks/footer.svg',
+  },
+  july4: {
+    label: '4th of July — falling stars, red, white and blue bunting, fireworks',
+    falling: ['/seasonal/july4/star-red.svg', '/seasonal/july4/star-blue.svg'],
+    titleAccent: '/seasonal/july4/title.svg',
+    garland: '/seasonal/july4/garland.svg',
+    footer: '/seasonal/july4/footer.svg',
+  },
+  laborday: {
+    label: 'Labor Day — a few gold stars, flag by titles, bunting, flag and stars',
+    falling: ['/seasonal/laborday/star.svg'],
+    titleAccent: '/seasonal/laborday/title.svg',
+    garland: '/seasonal/laborday/garland.svg',
+    footer: '/seasonal/laborday/footer.svg',
+  },
+  halloween: {
+    label: 'Halloween / Fall — falling leaves and candy corn, friendly pumpkins, pumpkin garland',
+    falling: ['/seasonal/halloween/leaf-orange.svg', '/seasonal/halloween/candy-corn.svg'],
+    titleAccent: '/seasonal/halloween/title.svg',
+    garland: '/seasonal/halloween/garland.svg',
+    footer: '/seasonal/halloween/footer.svg',
+  },
+  veterans: {
+    // Respectful on purpose: nothing falls.
+    label: 'Veterans Day — flag by titles, bunting, flag and a gold star (nothing falling)',
+    falling: [],
+    titleAccent: '/seasonal/veterans/title.svg',
+    garland: '/seasonal/veterans/garland.svg',
+    footer: '/seasonal/veterans/footer.svg',
+  },
+  thanksgiving: {
+    label: 'Thanksgiving — falling leaves, leaves and acorn by titles, leaf garland, harvest scene',
+    falling: ['/seasonal/thanksgiving/leaf-red.svg', '/seasonal/thanksgiving/leaf-gold.svg'],
+    titleAccent: '/seasonal/thanksgiving/title.svg',
+    garland: '/seasonal/thanksgiving/garland.svg',
+    footer: '/seasonal/thanksgiving/footer.svg',
+  },
   winter: {
-    label: 'Winter holidays — light snowfall, holly beside page titles',
-    /** Falling flakes over the page. */
-    falling: 'snowflake',
-    /** A small sprig beside each page's main heading. */
+    label: 'Winter holidays — snowfall, holly beside page titles',
+    // White and pale-blue flakes of many sizes, plenty of them (owner, 11 Dec 2026).
+    falling: ['/seasonal/winter/snowflake.svg', '/seasonal/winter/snowflake-blue.svg'],
+    fallingSmall: '/seasonal/winter/snow-dot.svg',
+    count: 48,
+    sizes: [6, 32],
     titleAccent: '/seasonal/winter/holly.svg',
   },
-} as const
+} as const satisfies Record<string, ThemeArt>
+
+/*
+ * Indigenous Peoples' Day is deliberately not here (owner, 10 Dec 2026):
+ * nothing on this site imitates Coast Salish art, so its look waits for
+ * Lummi-approved art rather than being drawn.
+ */
 
 export type ThemeId = keyof typeof THEMES
 
@@ -73,4 +151,55 @@ export function lookState(look: SeasonalLook, now: string): PromoState {
 /** The look to draw right now (`now` is a Pacific "YYYY-MM-DD HH:MM"), or null for none. */
 export function liveLook(looks: SeasonalLook[], now: string): SeasonalLook | null {
   return looks.find((look) => lookState(look, now) === 'live') ?? null
+}
+
+export interface FallingShape {
+  image: string
+  /** Across the page, 0–100 (%). */
+  left: number
+  size: number
+  /** Seconds for one fall from the top of the screen to the bottom. */
+  duration: number
+  /**
+   * Always negative: each one starts part of the way down, so the whole
+   * screen is already snowing the moment the layer arrives (owner, 11 Dec
+   * 2026 — a flurry that had to fall in from above took seconds to show).
+   */
+  delay: number
+  /** Sideways drift over one fall, in pixels. */
+  drift: number
+  opacity: number
+}
+
+/** The same "random" layout on every visit, so the server and the page agree. */
+function seeded(seed: number) {
+  let value = seed
+  return () => {
+    value = (value * 1103515245 + 12345) % 2147483648
+    return value / 2147483648
+  }
+}
+
+/** Where everything that falls in a look starts, how big it is and how fast it goes. */
+export function fallingLayout(art: ThemeArt): FallingShape[] {
+  if (art.falling.length === 0) return []
+  const random = seeded(260)
+  const [min, max] = art.sizes ?? [10, 22]
+  const round = (n: number) => Math.round(n * 10) / 10
+  return Array.from({ length: art.count ?? 22 }, (_, index) => {
+    // Squared, so most are small and a few are big — the way snow looks.
+    const size = Math.round(min + (max - min) * random() ** 2)
+    // Bigger ones are nearer, so they fall a little faster and show more.
+    const nearness = (size - min) / Math.max(1, max - min)
+    const duration = round(13 - 4 * nearness + random() * 3)
+    return {
+      image: size < 12 && art.fallingSmall ? art.fallingSmall : (art.falling[index % art.falling.length] as string),
+      left: round(random() * 100),
+      size,
+      duration,
+      delay: -round(random() * duration * 0.95),
+      drift: Math.round((random() - 0.5) * 120),
+      opacity: round(0.65 + 0.3 * nearness),
+    }
+  })
 }

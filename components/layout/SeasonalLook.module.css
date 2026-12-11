@@ -1,8 +1,12 @@
 /*
- * Falling flakes for a holiday look (components/layout/SeasonalLook.tsx).
- * Over the page and under the sticky header, and never in the way: no
- * pointer events. Each flake falls twice and is gone — a light flurry when a
- * page opens, not a storm for as long as somebody reads it.
+ * What falls in a holiday look (components/layout/SeasonalLook.tsx; layout in
+ * lib/seasonal.ts fallingLayout). Over the page and under the sticky header,
+ * and never in the way: no pointer events.
+ *
+ * Every shape starts part of the way down (a negative delay), so the screen
+ * is already snowing the moment the layer arrives; the layer fades in over
+ * half a second so it does not pop. Each falls three times and is gone — a
+ * flurry while somebody arrives, not a storm for as long as they read.
  */
 .layer {
   position: fixed;
@@ -10,6 +14,16 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 35;
+  animation: arrive 0.6s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .flake {
@@ -19,7 +33,7 @@
   background: no-repeat center / contain;
   animation-name: fall;
   animation-timing-function: linear;
-  animation-iteration-count: 2;
+  animation-iteration-count: 3;
   animation-fill-mode: both;
   will-change: transform;
 }
@@ -29,11 +43,11 @@
     transform: translate3d(0, -40px, 0) rotate(0deg);
     opacity: 0;
   }
-  10% {
-    opacity: 0.85;
+  6% {
+    opacity: var(--o, 0.85);
   }
-  85% {
-    opacity: 0.85;
+  88% {
+    opacity: var(--o, 0.85);
   }
   100% {
     transform: translate3d(var(--drift), 100vh, 0) rotate(200deg);
@@ -41,9 +55,9 @@
   }
 }
 
-/* Fewer flakes on a phone. */
+/* Half as many on a phone. */
 @media (max-width: 599px) {
-  .flake:nth-child(n + 11) {
+  .flake:nth-child(2n) {
     display: none;
   }
 }

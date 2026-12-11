@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>Snow</title>
+  <defs><radialGradient id="g"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#EAF5FD"/><stop offset="1" stop-color="#A9D1EE" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="12" cy="12" r="11" fill="url(#g)"/>
+</svg>
