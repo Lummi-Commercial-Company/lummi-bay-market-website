@@ -87,13 +87,21 @@ export const THEMES = {
     footer: '/seasonal/thanksgiving/footer.svg',
   },
   winter: {
-    label: 'Winter holidays — snowfall, holly beside page titles',
-    // White and pale-blue flakes of many sizes, plenty of them (owner, 11 Dec 2026).
-    falling: ['/seasonal/winter/snowflake.svg', '/seasonal/winter/snowflake-blue.svg'],
+    label: 'Winter holidays — snowfall, holly beside page titles, a garland and a snowman',
+    // Four blues from the site's navy-to-teal family, so each flake reads on the
+    // cream ground (owner, 11 Dec 2026: white and pale blue were too faint).
+    falling: [
+      '/seasonal/winter/snowflake-navy.svg',
+      '/seasonal/winter/snowflake-ocean.svg',
+      '/seasonal/winter/snowflake-sky.svg',
+      '/seasonal/winter/snowflake-ice.svg',
+    ],
     fallingSmall: '/seasonal/winter/snow-dot.svg',
     count: 48,
     sizes: [6, 32],
     titleAccent: '/seasonal/winter/holly.svg',
+    garland: '/seasonal/winter/garland.svg',
+    footer: '/seasonal/winter/footer.svg',
   },
 } as const satisfies Record<string, ThemeArt>
 

@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { liveLook, lookState, looksFrom, toLook } from './seasonal.ts'
 
-const winter = (startsAt?: string, endsAt?: string, active = true) => ({ theme: 'winter' as const, active, startsAt, endsAt })
+const winter = (startsAt?: string, endsAt?: string, active = true) => ({
+  theme: 'winter' as const,
+  active,
+  startsAt,
+  endsAt,
+})
 
 test('a look shows from the start of its first day to the end of its last, Pacific time', () => {
   const look = winter('12/01/2026', '01/02/2027')
@@ -68,8 +73,15 @@ test('snow is already on screen when it arrives: every flake starts part-way dow
   }
   const sizes = flakes.map((flake) => flake.size)
   assert.ok(Math.min(...sizes) <= 8 && Math.max(...sizes) >= 26, `sizes ${Math.min(...sizes)}–${Math.max(...sizes)}`)
-  assert.ok(flakes.some((flake) => flake.image.endsWith('snow-dot.svg')), 'the smallest are soft dots')
-  assert.ok(flakes.some((flake) => flake.image.endsWith('snowflake-blue.svg')), 'some flakes are pale blue')
+  assert.ok(
+    flakes.some((flake) => flake.image.endsWith('snow-dot.svg')),
+    'the smallest are soft dots'
+  )
+  for (const blue of ['navy', 'ocean', 'sky', 'ice'])
+    assert.ok(
+      flakes.some((flake) => flake.image.endsWith(`snowflake-${blue}.svg`)),
+      `some flakes are ${blue}`
+    )
   // Other looks keep their defaults.
   assert.equal(fallingLayout(THEMES.halloween).length, 22)
   assert.equal(fallingLayout(THEMES.veterans).length, 0)
