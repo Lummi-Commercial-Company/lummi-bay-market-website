@@ -40,22 +40,42 @@ export interface ThemeArt {
   /** Firework bursts shot up from the bottom of the screen, instead of anything falling. */
   fireworks?: readonly string[]
   /**
-   * The St. Patrick's scene, instead of anything falling (owner, 14 Dec 2026):
-   * a rainbow appears in the distance over a pot of gold, a leprechaun runs
-   * from close up back to the gold, then the rainbow fades and both run off.
+   * The St. Patrick's scene, instead of anything falling (owner, 14 Dec 2026,
+   * after the leprechaun was turned down): a soft rainbow draws itself across
+   * the page with gold sparkles along it, and four-leaf clovers sprout from
+   * the bottom of the screen, sway, and sink back. About ten seconds, once.
    */
-  leprechaun?: { rainbow: string; pot: string }
+  luck?: { clover: string; sparkle: string }
 }
 
 /** What moves on the page for a look. */
-export function motionOf(art: ThemeArt): 'fall' | 'fireworks' | 'leprechaun' | 'none' {
-  if (art.leprechaun) return 'leprechaun'
+export function motionOf(art: ThemeArt): 'fall' | 'fireworks' | 'luck' | 'none' {
+  if (art.luck) return 'luck'
   if (art.fireworks?.length) return 'fireworks'
   return art.falling.length ? 'fall' : 'none'
 }
 
 /** In calendar order, as staff meet them in the CMS. */
 export const THEMES = {
+  newyear: {
+    label:
+      "New Year's Eve / New Year's Day — fluttering confetti, champagne by titles, stars and baubles, a clock at midnight",
+    // Confetti flutters more than it falls: most of it drifts.
+    falling: [
+      '/seasonal/newyear/confetti-gold.svg',
+      '/seasonal/newyear/confetti-silver.svg',
+      '/seasonal/newyear/confetti-navy.svg',
+      '/seasonal/newyear/confetti-teal.svg',
+      '/seasonal/newyear/streamer.svg',
+      '/seasonal/newyear/star.svg',
+    ],
+    count: 40,
+    sizes: [10, 20],
+    drifters: 0.6,
+    titleAccent: '/seasonal/newyear/title.svg',
+    garland: '/seasonal/newyear/garland.svg',
+    footer: '/seasonal/newyear/footer.svg',
+  },
   valentines: {
     label: "Valentine's Day — falling hearts, hearts by titles, heart garland, heart balloons",
     falling: ['/seasonal/valentines/heart.svg', '/seasonal/valentines/heart-pink.svg'],
@@ -64,9 +84,9 @@ export const THEMES = {
     footer: '/seasonal/valentines/footer.svg',
   },
   stpatricks: {
-    label: "St. Patrick's Day — a leprechaun runs to a pot of gold, four-leaf clovers, green bunting",
+    label: "St. Patrick's Day — a rainbow draws across the page, four-leaf clovers sprout and sway, green bunting",
     falling: [],
-    leprechaun: { rainbow: '/seasonal/stpatricks/rainbow.svg', pot: '/seasonal/stpatricks/pot.svg' },
+    luck: { clover: '/seasonal/stpatricks/clover.svg', sparkle: '/seasonal/stpatricks/sparkle.svg' },
     titleAccent: '/seasonal/stpatricks/title.svg',
     garland: '/seasonal/stpatricks/garland.svg',
     footer: '/seasonal/stpatricks/footer.svg',
@@ -270,5 +290,28 @@ export function fireworksLayout(art: ThemeArt): Firework[] {
     size: Math.round(90 + random() * 80),
     period: round(5 + random() * 1.5),
     delay: round(0.2 + index * 0.7 + random() * 0.3),
+  }))
+}
+
+export interface Sprout {
+  /** Across the bottom of the page, 0–100 (%). */
+  left: number
+  size: number
+  delay: number
+  /** Seconds for one sway left and back. */
+  swayPeriod: number
+}
+
+/** Four-leaf clovers along the bottom edge for the St. Patrick's scene, staggered left to right. */
+export function luckLayout(art: ThemeArt): Sprout[] {
+  if (!art.luck) return []
+  const random = seeded(317)
+  const round = (n: number) => Math.round(n * 10) / 10
+  const count = 8
+  return Array.from({ length: count }, (_, index) => ({
+    left: round(4 + ((index + 0.2 + random() * 0.6) * 92) / count),
+    size: Math.round(44 + random() * 30),
+    delay: round(0.6 + index * 0.3 + random() * 0.2),
+    swayPeriod: round(1.4 + random() * 0.8),
   }))
 }
