@@ -148,3 +148,14 @@ description, `tileAlt`). The offer page always shows the main picture. When a ti
 With no tile picture, nothing changes: the master is cropped to each slot and the three text
 fields sit over it, as decided above. The rule that tile text is live text still stands as the
 default; the owner has chosen to allow drawn-in words where the artwork needs them.
+
+## Amendment — 15 December 2026: one solid band for the tile text
+
+**Decided by the owner**, from a mock-up on the live promotions. The shade that sat behind the
+words only — fading out above them and to their right — is replaced by **one solid navy-deep
+band across the full width of the tile's bottom edge**, only as tall as the eyebrow and headline
+plus 5px above and below (40px on desktop, 38px below it). The button moves to the **right-hand
+end of the band**, centred in it. Solid navy-deep is 9.9:1 for bone text over any picture, so the
+"busy image" contrast note above no longer depends on what the photograph is doing. Artwork
+keeps anything that must be seen out of the bottom 40px. With no eyebrow the band is one line
+tall; a long headline in a narrow slot wraps and the band grows to hold it.
