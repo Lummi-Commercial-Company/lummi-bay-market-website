@@ -55,9 +55,13 @@ test('an outside address is never drawn: the shipped card shows instead', () => 
   }
 })
 
-test('the shipped Settings name the shipped card, and that file exists', () => {
+test('the card Settings name, and the standard card, are both files in public/', () => {
+  // Staff choose the card in the CMS, so the path is theirs to change; what
+  // must hold is that it points at a file this build ships. On 11 Dec 2026 a
+  // Settings save rewrote the standard card's path under /uploads (the CMS
+  // media root) and the live card went to a 404 with every check green.
   const settings = JSON.parse(readFileSync('content/settings/site.json', 'utf8'))
   const card = rewardsCardFrom(settings.rewards)
-  assert.equal(card.src, DEFAULT_REWARDS_CARD.src)
   assert.ok(existsSync(`public${card.src}`), `public${card.src} is missing`)
+  assert.ok(existsSync(`public${DEFAULT_REWARDS_CARD.src}`), `public${DEFAULT_REWARDS_CARD.src} is missing`)
 })
