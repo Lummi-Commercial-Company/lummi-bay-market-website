@@ -3,12 +3,6 @@
   "seasonal": [
     {
       "active": true,
-      "theme": "stpatricks",
-      "startsAt": "12/01/2026",
-      "endsAt": "01/02/2027"
-    },
-    {
-      "active": true,
       "theme": "winter"
     }
   ],
