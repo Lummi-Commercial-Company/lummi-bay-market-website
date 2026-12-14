@@ -55,7 +55,7 @@ test('every look names art that exists in public/, and Veterans Day has nothing 
     if ('footer' in art) files.push(art.footer)
     if ('fallingSmall' in art) files.push(art.fallingSmall)
     if ('fireworks' in art) files.push(...art.fireworks)
-    if ('leprechaun' in art) files.push(art.leprechaun.rainbow, art.leprechaun.pot)
+    if ('luck' in art) files.push(art.luck.clover, art.luck.sparkle)
     for (const file of files) {
       assert.ok(file.startsWith(`/seasonal/${id}/`), `${id}: ${file} is outside its own folder`)
       assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${id}: ${file} is missing`)
@@ -107,10 +107,10 @@ test('some winter snow drifts: slower, swaying; the rest falls straight', async 
   assert.ok(fallingLayout(THEMES.halloween).every((flake) => flake.sway === 0))
 })
 
-test("the 4th of July shoots fireworks up; St. Patrick's plays the leprechaun scene; nothing rains on either", async () => {
+test("the 4th of July shoots fireworks up; St. Patrick's plays the lucky-clover scene; nothing rains on either", async () => {
   const { THEMES, fireworksLayout, motionOf } = await import('./seasonal.ts')
   assert.equal(motionOf(THEMES.july4), 'fireworks')
-  assert.equal(motionOf(THEMES.stpatricks), 'leprechaun')
+  assert.equal(motionOf(THEMES.stpatricks), 'luck')
   assert.equal(motionOf(THEMES.winter), 'fall')
   assert.equal(motionOf(THEMES.veterans), 'none')
   assert.equal(THEMES.july4.falling.length, 0)
@@ -123,4 +123,23 @@ test("the 4th of July shoots fireworks up; St. Patrick's plays the leprechaun sc
   }
   assert.ok(rockets[0]!.delay < 1, 'the first goes up at once')
   assert.equal(fireworksLayout(THEMES.winter).length, 0)
+})
+
+test("New Year's confetti mostly flutters; St. Patrick's clovers sprout across the whole bottom edge", async () => {
+  const { THEMES, fallingLayout, luckLayout, motionOf } = await import('./seasonal.ts')
+  assert.equal(motionOf(THEMES.newyear), 'fall')
+  const confetti = fallingLayout(THEMES.newyear)
+  assert.equal(confetti.length, 40)
+  assert.equal(confetti.filter((piece) => piece.sway > 0).length, 24)
+  assert.equal(Object.keys(THEMES)[0], 'newyear', 'calendar order starts with New Year')
+  const sprouts = luckLayout(THEMES.stpatricks)
+  assert.equal(sprouts.length, 8)
+  const lefts = sprouts.map((sprout) => sprout.left)
+  assert.ok(Math.min(...lefts) < 15 && Math.max(...lefts) > 85, `spread ${Math.min(...lefts)}–${Math.max(...lefts)}`)
+  assert.deepEqual(
+    [...lefts].sort((a, b) => a - b),
+    lefts,
+    'left to right'
+  )
+  assert.equal(luckLayout(THEMES.winter).length, 0)
 })

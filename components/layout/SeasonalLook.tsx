@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import styles from './SeasonalLook.module.css'
 import { pacificStamp } from '@/lib/pacific-time'
 import { fallingLayout, liveLook, looksFrom, motionOf, THEMES, type ThemeArt, type ThemeId } from '@/lib/seasonal'
-import { Fireworks, LeprechaunScene } from './SeasonalScenes'
+import { Fireworks, LuckScene } from './SeasonalScenes'
 import { getSettings } from '@/lib/settings'
 import { liveDocument } from '@/lib/tina-live'
 
@@ -72,7 +72,7 @@ export function SeasonalLook({ theme }: { theme: ThemeId }) {
       <style>{lookStyles(art)}</style>
       {motion === 'fall' && <Falling theme={theme} art={art} />}
       {motion === 'fireworks' && <Fireworks theme={theme} art={art} />}
-      {motion === 'leprechaun' && art.leprechaun && <LeprechaunScene theme={theme} {...art.leprechaun} />}
+      {motion === 'luck' && art.luck && <LuckScene theme={theme} art={art} {...art.luck} />}
     </>
   )
 }
