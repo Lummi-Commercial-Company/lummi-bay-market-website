@@ -1,0 +1,290 @@
+/*
+ * Fireworks and the leprechaun scene (SeasonalScenes.tsx). Over the page and
+ * under the sticky header, never clickable, gone for reduced motion.
+ */
+.layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 35;
+}
+
+/* ---------- fireworks ---------- */
+.firework {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  animation-name: none;
+}
+
+.rocket,
+.burst {
+  position: absolute;
+  animation-duration: inherit;
+  animation-delay: inherit;
+  animation-timing-function: ease-out;
+  animation-iteration-count: 3;
+  animation-fill-mode: both;
+}
+
+.rocket {
+  left: calc(50% - 1.5px);
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #fff6c8, #e0a21b 40%, rgb(224 162 27 / 0));
+  animation-name: launch;
+}
+
+@keyframes launch {
+  0% {
+    transform: translateY(var(--rise));
+    opacity: 0.9;
+  }
+  20% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  21%,
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+.burst {
+  inset: 0;
+  background: no-repeat center / contain;
+  animation-name: pop;
+}
+
+@keyframes pop {
+  0%,
+  20% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  22% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  45% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  62% {
+    transform: translateY(14px) scale(1.08);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(14px) scale(1.08);
+    opacity: 0;
+  }
+}
+
+/* Half as many on a phone. */
+@media (max-width: 599px) {
+  .firework:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* ---------- the leprechaun scene ---------- */
+/*
+ * The far end of the scene: a rainbow over a pot of gold, upper right.
+ * --sw is the rainbow's width; everything else is placed from it.
+ */
+.scene {
+  /*
+   * Over the fuel price box (--z-fuelblock), which would otherwise hide the
+   * pot on a phone; still under the open price panel and the header. Ten
+   * seconds once, never clickable.
+   */
+  z-index: 45;
+  --right: 9vw;
+  --top: 20vh;
+  --sw: 300px;
+}
+
+@media (max-width: 599px) {
+  .scene {
+    --right: 5vw;
+    --top: 16vh;
+    --sw: 190px;
+  }
+}
+
+.rainbow,
+.pot,
+.runner {
+  position: absolute;
+  animation-duration: 10s;
+  animation-iteration-count: 1;
+  animation-fill-mode: both;
+}
+
+.rainbow {
+  right: var(--right);
+  top: var(--top);
+  width: var(--sw);
+  height: calc(var(--sw) * 0.52);
+  background: no-repeat center bottom / contain;
+  filter: blur(2px);
+  animation-name: rainbow;
+  animation-timing-function: ease-in-out;
+}
+
+@keyframes rainbow {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  66% {
+    opacity: 0.7;
+  }
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The pot sits at the rainbow's right foot. */
+.pot {
+  right: calc(var(--right) + var(--sw) * 0.02);
+  top: calc(var(--top) + var(--sw) * 0.36);
+  width: calc(var(--sw) * 0.2);
+  height: calc(var(--sw) * 0.2);
+  background: no-repeat center bottom / contain;
+  transform-origin: 50% 100%;
+  filter: blur(0.6px);
+  animation-name: pot;
+  animation-timing-function: ease-in;
+}
+
+@keyframes pot {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  10%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--sw) * 0.25), calc(var(--sw) * -0.12)) scale(0.4);
+  }
+}
+
+/*
+ * The leprechaun's feet end beside the pot. He starts low on the left, big
+ * and out of focus — close to the viewer — and shrinks and sharpens as he
+ * runs into the distance.
+ */
+.runner {
+  left: calc(100vw - var(--right) - var(--sw) * 0.3);
+  top: calc(var(--top) + var(--sw) * 0.56);
+  width: 0;
+  height: 0;
+  animation-name: run;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.4, 1);
+}
+
+.leprechaun {
+  position: absolute;
+  left: -120px;
+  bottom: 0;
+  width: 240px;
+  height: 336px;
+  transform-origin: 50% 100%;
+  overflow: visible;
+}
+
+@media (max-width: 599px) {
+  .leprechaun {
+    left: -80px;
+    width: 160px;
+    height: 224px;
+  }
+}
+
+@keyframes run {
+  0% {
+    opacity: 0;
+    transform: translate(
+        calc(14vw - 100vw + var(--right) + var(--sw) * 0.3),
+        calc(106vh - var(--top) - var(--sw) * 0.56)
+      )
+      scale(1);
+    filter: blur(5px);
+  }
+  5% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.28);
+    filter: blur(0.4px);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(calc(var(--sw) * 0.04), 0) scale(0.27);
+    filter: blur(0.5px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--sw) * 0.3), calc(var(--sw) * -0.12)) scale(0.1);
+    filter: blur(1px);
+  }
+}
+
+/* Running: legs and arms swing about the hip and shoulder; the body bobs. */
+.limb {
+  transform-box: view-box;
+  animation: swing 0.34s ease-in-out infinite alternate;
+}
+
+.legBack,
+.legFront {
+  transform-origin: 50px 92px;
+}
+
+.armBack,
+.armFront {
+  transform-origin: 51px 64px;
+}
+
+.legBack,
+.armFront {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-32deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+
+.bob {
+  animation: bob 0.17s ease-in-out infinite alternate;
+}
+
+@keyframes bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

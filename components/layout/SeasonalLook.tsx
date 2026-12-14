@@ -2,7 +2,8 @@ import { connection } from 'next/server'
 import { Suspense } from 'react'
 import styles from './SeasonalLook.module.css'
 import { pacificStamp } from '@/lib/pacific-time'
-import { fallingLayout, liveLook, looksFrom, THEMES, type ThemeArt, type ThemeId } from '@/lib/seasonal'
+import { fallingLayout, liveLook, looksFrom, motionOf, THEMES, type ThemeArt, type ThemeId } from '@/lib/seasonal'
+import { Fireworks, LeprechaunScene } from './SeasonalScenes'
 import { getSettings } from '@/lib/settings'
 import { liveDocument } from '@/lib/tina-live'
 
@@ -64,31 +65,59 @@ export function lookStyles(art: ThemeArt): string {
 
 export function SeasonalLook({ theme }: { theme: ThemeId }) {
   const art: ThemeArt = THEMES[theme]
-  const shapes = fallingLayout(art)
+  const motion = motionOf(art)
 
   return (
     <>
       <style>{lookStyles(art)}</style>
-      <div className={styles.layer} aria-hidden="true" data-look={theme}>
-        {shapes.map((shape, index) => (
+      {motion === 'fall' && <Falling theme={theme} art={art} />}
+      {motion === 'fireworks' && <Fireworks theme={theme} art={art} />}
+      {motion === 'leprechaun' && art.leprechaun && <LeprechaunScene theme={theme} {...art.leprechaun} />}
+    </>
+  )
+}
+
+/**
+ * Snow, leaves, hearts. Faint for the first few seconds, so it does not
+ * compete with the page while somebody starts reading (owner, 14 Dec 2026).
+ * A drifter sways inside its fall: the outer span falls, the inner one sways.
+ */
+function Falling({ theme, art }: { theme: ThemeId; art: ThemeArt }) {
+  return (
+    <div className={`${styles.layer} ${styles.gentle}`} aria-hidden="true" data-look={theme}>
+      {fallingLayout(art).map((shape, index) => (
+        <span
+          key={index}
+          className={styles.flake}
+          style={
+            {
+              left: `${shape.left}%`,
+              width: shape.size,
+              height: shape.size,
+              animationDuration: `${shape.duration}s`,
+              animationDelay: `${shape.delay}s`,
+              '--drift': `${shape.drift}px`,
+              '--o': shape.opacity,
+            } as React.CSSProperties
+          }
+        >
           <span
-            key={index}
-            className={styles.flake}
+            className={shape.sway ? `${styles.shape} ${styles.sway}` : styles.shape}
             style={
               {
-                left: `${shape.left}%`,
-                width: shape.size,
-                height: shape.size,
                 backgroundImage: `url(${shape.image})`,
-                animationDuration: `${shape.duration}s`,
-                animationDelay: `${shape.delay}s`,
-                '--drift': `${shape.drift}px`,
-                '--o': shape.opacity,
+                ...(shape.sway
+                  ? {
+                      '--sway': `${shape.sway}px`,
+                      animationDuration: `${shape.swayPeriod}s`,
+                      animationDelay: `${shape.delay}s`,
+                    }
+                  : {}),
               } as React.CSSProperties
             }
           />
-        ))}
-      </div>
-    </>
+        </span>
+      ))}
+    </div>
   )
 }
