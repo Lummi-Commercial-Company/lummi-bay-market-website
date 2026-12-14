@@ -32,6 +32,26 @@ export interface ThemeArt {
   sizes?: readonly [number, number]
   /** Drawn instead of `falling` below 12px, where a detailed shape turns to mush. */
   fallingSmall?: string
+  /**
+   * Share of what falls (0–1) that drifts instead: slower, swaying side to
+   * side on the way down, like light snow (owner, 14 Dec 2026). Default 0.
+   */
+  drifters?: number
+  /** Firework bursts shot up from the bottom of the screen, instead of anything falling. */
+  fireworks?: readonly string[]
+  /**
+   * The St. Patrick's scene, instead of anything falling (owner, 14 Dec 2026):
+   * a rainbow appears in the distance over a pot of gold, a leprechaun runs
+   * from close up back to the gold, then the rainbow fades and both run off.
+   */
+  leprechaun?: { rainbow: string; pot: string }
+}
+
+/** What moves on the page for a look. */
+export function motionOf(art: ThemeArt): 'fall' | 'fireworks' | 'leprechaun' | 'none' {
+  if (art.leprechaun) return 'leprechaun'
+  if (art.fireworks?.length) return 'fireworks'
+  return art.falling.length ? 'fall' : 'none'
 }
 
 /** In calendar order, as staff meet them in the CMS. */
@@ -44,15 +64,17 @@ export const THEMES = {
     footer: '/seasonal/valentines/footer.svg',
   },
   stpatricks: {
-    label: "St. Patrick's Day — falling shamrocks and gold coins, green bunting, pot of gold",
-    falling: ['/seasonal/stpatricks/shamrock.svg', '/seasonal/stpatricks/coin.svg'],
+    label: "St. Patrick's Day — a leprechaun runs to a pot of gold, four-leaf clovers, green bunting",
+    falling: [],
+    leprechaun: { rainbow: '/seasonal/stpatricks/rainbow.svg', pot: '/seasonal/stpatricks/pot.svg' },
     titleAccent: '/seasonal/stpatricks/title.svg',
     garland: '/seasonal/stpatricks/garland.svg',
     footer: '/seasonal/stpatricks/footer.svg',
   },
   july4: {
-    label: '4th of July — falling stars, red, white and blue bunting, fireworks',
-    falling: ['/seasonal/july4/star-red.svg', '/seasonal/july4/star-blue.svg'],
+    label: '4th of July — fireworks shooting up, red, white and blue bunting',
+    falling: [],
+    fireworks: ['/seasonal/july4/burst-red.svg', '/seasonal/july4/burst-blue.svg', '/seasonal/july4/burst-gold.svg'],
     titleAccent: '/seasonal/july4/title.svg',
     garland: '/seasonal/july4/garland.svg',
     footer: '/seasonal/july4/footer.svg',
@@ -99,6 +121,7 @@ export const THEMES = {
     fallingSmall: '/seasonal/winter/snow-dot.svg',
     count: 48,
     sizes: [6, 32],
+    drifters: 0.4,
     titleAccent: '/seasonal/winter/holly.svg',
     garland: '/seasonal/winter/garland.svg',
     footer: '/seasonal/winter/footer.svg',
@@ -177,6 +200,10 @@ export interface FallingShape {
   /** Sideways drift over one fall, in pixels. */
   drift: number
   opacity: number
+  /** Side-to-side sway in pixels, 0 for a straight fall. */
+  sway: number
+  /** Seconds for one sway left and back. */
+  swayPeriod: number
 }
 
 /** The same "random" layout on every visit, so the server and the page agree. */
@@ -194,20 +221,54 @@ export function fallingLayout(art: ThemeArt): FallingShape[] {
   const random = seeded(260)
   const [min, max] = art.sizes ?? [10, 22]
   const round = (n: number) => Math.round(n * 10) / 10
-  return Array.from({ length: art.count ?? 22 }, (_, index) => {
+  const count = art.count ?? 22
+  const drifting = Math.round(count * (art.drifters ?? 0))
+  return Array.from({ length: count }, (_, index) => {
     // Squared, so most are small and a few are big — the way snow looks.
     const size = Math.round(min + (max - min) * random() ** 2)
     // Bigger ones are nearer, so they fall a little faster and show more.
     const nearness = (size - min) / Math.max(1, max - min)
-    const duration = round(13 - 4 * nearness + random() * 3)
+    // Spread the drifters through the list, so phones (every other one) keep their share.
+    const drifts = drifting > 0 && Math.floor(((index + 1) * drifting) / count) > Math.floor((index * drifting) / count)
+    const duration = round(drifts ? 20 + random() * 8 : 13 - 4 * nearness + random() * 3)
+    const sway = drifts ? Math.round(18 + random() * 30) : 0
     return {
       image: size < 12 && art.fallingSmall ? art.fallingSmall : (art.falling[index % art.falling.length] as string),
       left: round(random() * 100),
       size,
       duration,
       delay: -round(random() * duration * 0.95),
-      drift: Math.round((random() - 0.5) * 120),
+      drift: Math.round((random() - 0.5) * (drifts ? 50 : 120)),
       opacity: round(0.65 + 0.3 * nearness),
+      sway,
+      swayPeriod: drifts ? round(3.5 + random() * 2.5) : 0,
     }
   })
+}
+
+export interface Firework {
+  image: string
+  /** Where it bursts: across the page (%) and down from the top (vh). */
+  left: number
+  top: number
+  size: number
+  /** Seconds from launch to the next launch. */
+  period: number
+  delay: number
+}
+
+/** Rockets for a fireworks look: staggered so one goes up about every 0.7 seconds. */
+export function fireworksLayout(art: ThemeArt): Firework[] {
+  const images = art.fireworks ?? []
+  if (images.length === 0) return []
+  const random = seeded(704)
+  const round = (n: number) => Math.round(n * 10) / 10
+  return Array.from({ length: 8 }, (_, index) => ({
+    image: images[index % images.length] as string,
+    left: round(8 + random() * 84),
+    top: round(12 + random() * 30),
+    size: Math.round(90 + random() * 80),
+    period: round(5 + random() * 1.5),
+    delay: round(0.2 + index * 0.7 + random() * 0.3),
+  }))
 }

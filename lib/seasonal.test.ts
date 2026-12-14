@@ -54,6 +54,8 @@ test('every look names art that exists in public/, and Veterans Day has nothing 
     if ('garland' in art) files.push(art.garland)
     if ('footer' in art) files.push(art.footer)
     if ('fallingSmall' in art) files.push(art.fallingSmall)
+    if ('fireworks' in art) files.push(...art.fireworks)
+    if ('leprechaun' in art) files.push(art.leprechaun.rainbow, art.leprechaun.pot)
     for (const file of files) {
       assert.ok(file.startsWith(`/seasonal/${id}/`), `${id}: ${file} is outside its own folder`)
       assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), `${id}: ${file} is missing`)
@@ -85,4 +87,40 @@ test('snow is already on screen when it arrives: every flake starts part-way dow
   // Other looks keep their defaults.
   assert.equal(fallingLayout(THEMES.halloween).length, 22)
   assert.equal(fallingLayout(THEMES.veterans).length, 0)
+})
+
+test('some winter snow drifts: slower, swaying; the rest falls straight', async () => {
+  const { THEMES, fallingLayout } = await import('./seasonal.ts')
+  const flakes = fallingLayout(THEMES.winter)
+  const drifters = flakes.filter((flake) => flake.sway > 0)
+  assert.equal(drifters.length, Math.round(48 * 0.4))
+  for (const flake of drifters) {
+    assert.ok(flake.duration >= 20, 'a drifter falls slowly')
+    assert.ok(flake.swayPeriod > 0)
+  }
+  const straight = flakes.filter((flake) => flake.sway === 0)
+  assert.ok(Math.max(...straight.map((flake) => flake.duration)) < Math.min(...drifters.map((flake) => flake.duration)))
+  // Phones draw every other flake; they keep about the same share of drifters.
+  const phone = flakes.filter((_, index) => index % 2 === 0).filter((flake) => flake.sway > 0).length
+  assert.ok(Math.abs(phone - drifters.length / 2) <= 1, `phone drifters ${phone}`)
+  // Looks without drifters are unchanged.
+  assert.ok(fallingLayout(THEMES.halloween).every((flake) => flake.sway === 0))
+})
+
+test("the 4th of July shoots fireworks up; St. Patrick's plays the leprechaun scene; nothing rains on either", async () => {
+  const { THEMES, fireworksLayout, motionOf } = await import('./seasonal.ts')
+  assert.equal(motionOf(THEMES.july4), 'fireworks')
+  assert.equal(motionOf(THEMES.stpatricks), 'leprechaun')
+  assert.equal(motionOf(THEMES.winter), 'fall')
+  assert.equal(motionOf(THEMES.veterans), 'none')
+  assert.equal(THEMES.july4.falling.length, 0)
+  assert.equal(THEMES.stpatricks.falling.length, 0)
+  const rockets = fireworksLayout(THEMES.july4)
+  assert.equal(rockets.length, 8)
+  for (const rocket of rockets) {
+    assert.ok(rocket.top >= 12 && rocket.top <= 42, 'bursts in the upper part of the screen')
+    assert.ok(rocket.left >= 8 && rocket.left <= 92)
+  }
+  assert.ok(rockets[0]!.delay < 1, 'the first goes up at once')
+  assert.equal(fireworksLayout(THEMES.winter).length, 0)
 })
