@@ -50,6 +50,11 @@
   object-position: center;
 }
 
+/* A tile picture of its own: shown whole, on the card's navy. */
+.whole {
+  object-fit: contain;
+}
+
 /* The text block sits at the bottom left of the picture, on a shade drawn
    behind the words only: it fades out above them and to their right, so the
    rest of the frame stays clear — on a full-width promo about three quarters
@@ -130,6 +135,15 @@
 @media (min-width: 560px) {
   .promo {
     aspect-ratio: 5 / 2;
+  }
+}
+
+/* Below desktop every tile is one column. A tile picture of its own is made
+   3:1 (the CMS asks for 1800 x 600), so the tile takes that shape instead of
+   showing it inside navy bands (owner, 14 Dec 2026). */
+@media (max-width: 899px) {
+  .own {
+    aspect-ratio: 3 / 1;
   }
 }
 

@@ -127,3 +127,24 @@ It is a field, defaulting to “See details”, not a hardcoded string. *(The de
 - **Still open:** every measurement was taken against stand-in photography. Re-run the proof
   page once real promo art exists — a busy image may need the text block's scrim darkened, which
   changes contrast, not geometry.
+
+## Amendment — 14 December 2026: a tile picture of its own
+
+**Decided by the owner**, after the first real promotions: artwork made for the offer page has
+its words drawn into it, and on the home page the live text and its navy shade landed on top of
+those words. One master could not serve both places cleanly.
+
+A promotion may now carry a **second, optional picture for its tiles** (`tileImage`, with its own
+description, `tileAlt`). The offer page always shows the main picture. When a tile picture is set:
+
+- It is drawn **whole** (`object-fit: contain`), never cropped, so words in the artwork survive.
+  It is asked for at **1800 × 600 (3:1)** — the shape of the halves the home rows use — and below
+  desktop the tile takes that 3:1 shape instead of 16:9. In any other slot shape the leftover
+  space is the card's navy.
+- **Words over the tile** (`tileText`) can be turned off, for artwork that carries its own words.
+  The eyebrow, headline and button text then stay in the link for screen readers and search
+  (visually hidden), so the link still says where it goes.
+
+With no tile picture, nothing changes: the master is cropped to each slot and the three text
+fields sit over it, as decided above. The rule that tile text is live text still stands as the
+default; the owner has chosen to allow drawn-in words where the artwork needs them.
