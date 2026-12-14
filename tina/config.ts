@@ -955,8 +955,9 @@ const promos: Collection = {
     {
       type: 'image',
       name: 'image',
-      label: 'Picture',
-      description: 'One wide image, 2400 by 1350 or larger. The site crops it to fit wherever it appears.',
+      label: 'Picture on the offer page',
+      description:
+        'One wide image, 2400 by 1350 or larger, shown at the top of the offer page this promotion links to. The tiles use it too, cropped to fit, unless you add a tile picture below.',
       required: true,
     },
     {
@@ -965,6 +966,28 @@ const promos: Collection = {
       label: 'Describe the picture',
       description: 'One short sentence, for people using a screen reader.',
       required: true,
+    },
+    {
+      type: 'image',
+      name: 'tileImage',
+      label: 'Picture on the promotion tiles (optional)',
+      description:
+        'The tile on the home page and the other pages. Leave empty to use the offer page picture. Best at 1800 by 600 (3 wide by 1 tall): it is shown whole, never cropped, so words drawn into it stay readable. In other tile shapes the leftover space is navy.',
+    },
+    {
+      type: 'string',
+      name: 'tileAlt',
+      label: 'Describe the tile picture',
+      description:
+        'One short sentence for screen readers, including any words drawn into the picture. Leave empty to use the description above.',
+    },
+    {
+      type: 'boolean',
+      name: 'tileText',
+      ui: { component: onOffField({ on: 'words shown over the tile', off: 'picture only', unsetIs: true }) },
+      label: 'Words over the tile',
+      description:
+        'On: the small heading, headline and button sit over the tile picture on a navy shade. Turn off when the tile picture has its own words — the tile then shows the picture alone, and the whole tile is still the link.',
     },
     {
       type: 'reference',

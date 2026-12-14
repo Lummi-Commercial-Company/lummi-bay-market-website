@@ -62,8 +62,18 @@ export interface PromoDoc {
   headline: string
   /** The button label. Already defaulted to "Learn more" when left blank. */
   cta: string
+  /** The offer page's picture; also the tile's when it has no picture of its own. */
   image: string
   alt: string
+  /**
+   * The picture on promotion tiles (home page and every other page), when it
+   * differs from the offer page's (owner, 14 Dec 2026). Shown whole, never
+   * cropped, so words drawn into it stay readable.
+   */
+  tileImage?: string
+  tileAlt?: string
+  /** The eyebrow, headline and button over the tile, on a navy shade. Only an explicit `false` turns them off. */
+  tileText: boolean
   /** The info page's slug — its file name in content/info-pages/. */
   link: string
   startsAt?: string
@@ -115,16 +125,23 @@ export function toPromo(
   const link = infoSlugFromRef(data.link)
   if (!headline) return { refused: 'it has no headline' }
   if (!image) return { refused: 'it has no picture' }
-  // Pictures come from this site's own uploads. Anything else would load a
-  // third party's file on every page view — and the site loads nothing
-  // third-party (ADR 0025) — and the image optimiser refuses it anyway.
-  if (!image.startsWith('/') || image.startsWith('//')) {
-    return { refused: 'its picture is not a file uploaded to this site' }
-  }
-  // The motif folder is the header band's own library (ADR 0021): a motif is
-  // a shape used as a mask, not a picture for an offer.
-  if (image.startsWith('/uploads/motifs/')) {
-    return { refused: 'its picture is a header motif, not a promotion picture' }
+  const tileImage = text(data.tileImage)
+  for (const [picture, which] of [
+    [image, 'its picture'],
+    [tileImage, 'its tile picture'],
+  ] as const) {
+    if (!picture) continue
+    // Pictures come from this site's own uploads. Anything else would load a
+    // third party's file on every page view — and the site loads nothing
+    // third-party (ADR 0025) — and the image optimiser refuses it anyway.
+    if (!picture.startsWith('/') || picture.startsWith('//')) {
+      return { refused: `${which} is not a file uploaded to this site` }
+    }
+    // The motif folder is the header band's own library (ADR 0021): a motif is
+    // a shape used as a mask, not a picture for an offer.
+    if (picture.startsWith('/uploads/motifs/')) {
+      return { refused: `${which} is a header motif, not a promotion picture` }
+    }
   }
   if (!link) return { refused: 'it does not link to an offer page' }
 
@@ -155,6 +172,9 @@ export function toPromo(
       cta: text(data.cta) || DEFAULT_CTA,
       image,
       alt: text(data.alt),
+      tileImage: tileImage || undefined,
+      tileAlt: text(data.tileAlt) || undefined,
+      tileText: data.tileText !== false,
       link,
       startsAt: text(data.startsAt) || undefined,
       endsAt: text(data.endsAt) || undefined,

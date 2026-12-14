@@ -25,6 +25,7 @@ const promo = (over: Partial<PromoDoc> = {}): PromoDoc => ({
   cta: 'See details',
   image: '/uploads/x.jpg',
   alt: 'x',
+  tileText: true,
   link: 'long-weekend',
   active: true,
   placement: 'all-interior',
@@ -177,4 +178,24 @@ test('offer pages: live while a promo is; otherwise upcoming or ended', () => {
   assert.equal(infoPageState('long-weekend', [promo({ endsAt: '2026-10-01' })], now).state, 'ended')
   assert.equal(infoPageState('long-weekend', [promo({ active: false })], now).state, 'ended')
   assert.equal(infoPageState('long-weekend', [], now).state, 'ended', 'never promoted: not indexed')
+})
+
+test('a tile picture of its own: optional, checked like the main one, words on unless turned off', () => {
+  const base = { headline: 'Two for the road', image: '/uploads/offer.jpg', alt: 'Snacks', link: 'content/info-pages/two.mdx' }
+  const plain = toPromo('p', base)
+  assert.ok('promo' in plain)
+  assert.equal(plain.promo.tileImage, undefined, 'no tile picture: the tile uses the offer picture')
+  assert.equal(plain.promo.tileText, true, 'words over the tile unless turned off')
+
+  const own = toPromo('p', { ...base, tileImage: '/uploads/tile.jpg', tileAlt: '2 for deals on snacks', tileText: false })
+  assert.ok('promo' in own)
+  assert.equal(own.promo.tileImage, '/uploads/tile.jpg')
+  assert.equal(own.promo.tileAlt, '2 for deals on snacks')
+  assert.equal(own.promo.tileText, false)
+  assert.equal(own.promo.image, '/uploads/offer.jpg', 'the offer page keeps its own picture')
+
+  const away = toPromo('p', { ...base, tileImage: 'https://example.com/tile.jpg' })
+  assert.deepEqual(away, { refused: 'its tile picture is not a file uploaded to this site' })
+  const motif = toPromo('p', { ...base, tileImage: '/uploads/motifs/salmon.svg' })
+  assert.deepEqual(motif, { refused: 'its tile picture is a header motif, not a promotion picture' })
 })
