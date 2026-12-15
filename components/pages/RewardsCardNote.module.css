@@ -1,0 +1,46 @@
+/* The "LBM Rewards card" section: the card beside a short note. */
+.note {
+  display: grid;
+  gap: var(--sp-5);
+  align-items: center;
+  margin: var(--sp-6) 0 0;
+  padding: var(--sp-5);
+  background: var(--lb-paper);
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 3px rgb(20 57 107 / 0.12);
+}
+
+@media (min-width: 640px) {
+  .note {
+    grid-template-columns: 200px 1fr;
+    gap: var(--sp-6);
+  }
+}
+
+/* Smaller than on /rewards: here the card supports the offer, it is not the page. */
+.card {
+  max-width: 200px;
+}
+
+.text {
+  min-width: 0;
+}
+
+.text p {
+  margin: 0 0 var(--sp-3);
+}
+
+.heading {
+  font: 700 var(--fs-h3) / 1.2 var(--ff-display);
+  color: var(--lb-navy);
+  margin: 0 0 var(--sp-2);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--lb-navy);
+}

@@ -219,6 +219,7 @@ export type PageBlock =
   | { _template: 'locationsMap'; heading?: string }
   | { _template: 'tenantList'; heading?: string }
   | { _template: 'callout'; heading?: string; text?: string }
+  | { _template: 'rewardsCard'; heading?: string; text?: string }
   | { _template: 'ctaRow'; buttons: PageCtaButton[] }
   | { _template: 'faq'; heading?: string; items: PageFaqItem[] }
 

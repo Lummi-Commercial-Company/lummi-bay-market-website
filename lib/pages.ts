@@ -137,6 +137,12 @@ function asBlock(value: unknown): PageBlock | null {
         heading: asString(record.heading) || undefined,
         text: asString(record.text) || undefined,
       }
+    case 'rewardsCard':
+      return {
+        _template: 'rewardsCard',
+        heading: asString(record.heading) || undefined,
+        text: asString(record.text) || undefined,
+      }
     case 'ctaRow':
       return { _template: 'ctaRow', buttons: asCtaButtons(record.buttons) }
     case 'faq':

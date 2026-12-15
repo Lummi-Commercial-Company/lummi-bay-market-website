@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Suspense } from 'react'
 import { LocationContacts } from './LocationContacts'
 import { LocationsMap } from './LocationsMap'
+import { RewardsCardNote } from './RewardsCardNote'
 import styles from './PageSections.module.css'
 import buttonStyles from './TextButtons.module.css'
 import { LiveHours } from '@/components/locations/LiveHours'
@@ -75,6 +76,9 @@ function PageBlockRow({ block }: { block: PageBlock }) {
 
     case 'hoursTable':
       return <HoursTable heading={block.heading} includeTruckStop={block.includeTruckStop} />
+
+    case 'rewardsCard':
+      return <RewardsCardNote heading={block.heading} text={block.text} />
 
     case 'ctaRow':
       return block.buttons.length > 0 ? (

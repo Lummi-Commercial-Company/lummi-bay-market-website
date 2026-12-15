@@ -176,6 +176,10 @@ the layout and cannot be lost or moved by a page.
   **Built 30 Sep 2026:** rows come from Site settings unless a page sets its own; the region runs
   full page width under the title and price block; an offer page lives at `/info/{file name}`.
   Rules in `lib/promos.ts`, with tests — ADR 0018, Amendment.
+  **An offer page may show the LBM Rewards card** (owner, 15 Dec 2026): the "LBM Rewards card"
+  section (`components/pages/RewardsCardNote.tsx`), for offers that need the card at checkout. The
+  picture is Settings → Rewards. A condition of an offer, not Rewards advertising — ADR 0006's
+  three places (pill, `/rewards`, footer) still hold for promoting the programme itself.
 - `tenants` — independent businesses renting space on a Lummi Bay property. Known at Exit 260:
   Piroshky Piroshky (inside the store), Wendy's and Black Bear Diner (freestanding buildings;
   Black Bear not yet built), and Hi-Tide Coffee (a coffee truck). All rent from LCC; the site never says so. **Settled 17 Sep 2026: yes, they are advertised** — there

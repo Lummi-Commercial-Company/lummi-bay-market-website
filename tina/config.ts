@@ -296,6 +296,28 @@ const pageBlocks: Template[] = [
     ],
   },
   {
+    // An offer that needs the card at checkout (owner, 15 Dec 2026). The card
+    // picture is the one in Settings → Rewards, so it is changed in one place.
+    name: 'rewardsCard',
+    label: 'LBM Rewards card',
+    ui: { defaultItem: { heading: 'Show your LBM Rewards card' } },
+    fields: [
+      {
+        type: 'string',
+        name: 'heading',
+        label: 'Heading',
+        description: 'Leave empty for "Show your LBM Rewards card".',
+      },
+      {
+        type: 'string',
+        name: 'text',
+        label: 'Text beside the card',
+        description: 'One or two short sentences, for example "Scan your card or the LBM App at checkout to get this deal." A link to the Rewards page is added below it.',
+        ui: { component: 'textarea' },
+      },
+    ],
+  },
+  {
     name: 'ctaRow',
     label: 'Button row',
     fields: [
