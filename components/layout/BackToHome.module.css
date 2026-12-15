@@ -1,0 +1,42 @@
+/* Aligned with the page grid's left edge (app/page.module.css .pagegrid). */
+.bar {
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--sp-3) var(--sp-4) 0;
+  /* The page grid below has its own top padding; pull it up so the link sits
+     close above the page's title rather than floating between it and the
+     header. */
+  margin-bottom: calc(-1 * var(--sp-4));
+  position: relative;
+  z-index: 1;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  font: 600 var(--fs-small) / 1 var(--ff-body);
+  color: var(--lb-navy);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.arrow {
+  font-size: 1.1em;
+  transition: transform 0.15s ease;
+}
+
+.link:hover .arrow {
+  transform: translateX(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
+  }
+}
