@@ -56,6 +56,8 @@ appears everywhere Locations are listed, and it is priced under Fuel Prices → 
   rows, and Location hours are read per visit from the TinaCloud content API (`lib/tina-live.ts`,
   10-second cache, the built file as fallback), so a CMS save shows in about 10–20 seconds. Page
   text still waits for the deploy, which reuses the built CMS editor when only content changed.
+  A visitor already clicking around keeps what they saw for up to 30 seconds (`staleTimes` in
+  `next.config.js`, owner, 15 Dec 2026) so promos don't re-load on every return; a reload is always fresh.
 - Domain: **lummibay.com** is canonical; **exit260.com** 301-redirects to the Exit 260
   location page. lcc-lummi.com stays as-is (the footer link — see ADR 0001).
 - Deploy: **Vercel Pro, $20/mo** (best Next.js support; auto-rebuilds on git push). Pro is

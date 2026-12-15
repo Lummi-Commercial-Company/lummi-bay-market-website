@@ -54,6 +54,20 @@ const nextConfig = {
    */
   cacheComponents: true,
 
+  /**
+   * Keep the live parts of a page the visitor has already seen for 30 seconds
+   * when they click back to it (owner, 15 Dec 2026). Without this, clicking the
+   * logo from an offer page re-fetches the promos and they pop in up to a
+   * second later; the browser's Back button was already instant.
+   *
+   * The cost, accepted: for someone already clicking around the site, an offer
+   * that ends, a new fuel price or a new notice can take up to 30 seconds
+   * longer to appear. A fresh visit or a reload is unaffected.
+   */
+  experimental: {
+    staleTimes: { dynamic: 30 },
+  },
+
   // The site sets no cookies and loads nothing third-party (ADR 0025), so the
   // image optimiser only ever serves files from this repo. No remotePatterns.
   images: {
