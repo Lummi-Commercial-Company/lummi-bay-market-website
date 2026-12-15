@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, Space_Grotesk } from 'next/font/google'
 import './globals.css'
+import { BackToHome } from '@/components/layout/BackToHome'
 import { BackToTop } from '@/components/layout/BackToTop'
 import { PageBackdrop } from '@/components/layout/PageBackdrop'
 import { PageBackground } from '@/components/layout/PageBackground'
@@ -96,7 +97,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* Header, waterline and the emergency notice — one sticky wrapper. */}
         <SiteHeader />
 
-        <main id="main">{children}</main>
+        <main id="main">
+          {/* Every page but Home: a way back that no page can lose. */}
+          <BackToHome />
+          {children}
+        </main>
 
         <SiteFooter />
 

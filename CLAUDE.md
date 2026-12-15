@@ -196,6 +196,10 @@ the layout and cannot be lost or moved by a page.
   not tenants** — Lummi Bay Market runs them, so they are `pages` (`/liquor-store`, `/drive-thru`),
   linked through Exit 260's "Also inside this location (pages)" field — ADR 0016, Amendment.
 A new page never appears in the nav on its own — the nav stays three items (ADR 0008).
+**"← Back to Home"** sits above the title on every page but Home (owner, 15 Dec 2026), from the
+layout (`components/layout/BackToHome.tsx`), so pages staff add get it too. It always goes to
+Home, never "the previous page": a guest from a shared link or QR code has none on this site.
+It is not a nav item.
 
 ## Specialist agents (delegate to keep context lean)
 - `design-director` — visual system, art direction; applies brand + tribal-art skills.
