@@ -127,6 +127,43 @@ interface QueryResult {
 
 type Row = ReturnType<typeof describeAll>[number]
 
+type TinaClient = { request: (query: string, options: { variables: Record<string, unknown> }) => Promise<unknown> }
+
+/**
+ * Every promotion with its status, the two layout previews, and every file in
+ * content/promos (folder placeholders included). Shared by this screen and the
+ * Promo Pages screen (tina/fields/promo-pages.tsx), so both judge a promotion
+ * by the same rules at the same moment.
+ */
+export async function loadPromotions(client: TinaClient): Promise<{
+  rows: Row[]
+  preview: { home: PreviewRow[]; pages: PreviewRow[] }
+  allPaths: string[]
+}> {
+  const data = (await client.request(QUERY, { variables: {} })) as QueryResult
+  const settings = data.settings?._values ?? {}
+  const liveMain = String(settings.liveMainPage ?? '').split('/').pop()?.replace(/\.mdx?$/, '')
+  const home = data.mainPagesConnection.edges.find((e) => e.node._sys.filename === liveMain)?.node._values
+  const pageRows = rowsFrom(settings.promoRows)
+  const now = pacificStamp(new Date())
+  // The path inside Promotions, folder and all, so a promotion kept in a
+  // folder opens from here too. The CMS's own folder placeholder
+  // (.gitkeep) is not a promotion.
+  const docs = data.promosConnection.edges
+    .filter((e) => !e.node._sys.filename.startsWith('.'))
+    .map((e) => ({ id: e.node._sys.relativePath, data: e.node._values }))
+  const offerPages = new Set(data.infoPagesConnection.edges.map((e) => e.node._sys.filename))
+  const homeRows = rowsFrom(home?.promoRows, pageRows)
+  return {
+    rows: describeAll(docs, now, { offerPages, homeRows, pageRows }),
+    preview: {
+      home: previewRows(docs, now, homeRows, 'home', offerPages),
+      pages: previewRows(docs, now, pageRows, 'all-interior', offerPages),
+    },
+    allPaths: data.promosConnection.edges.map((e) => e.node._sys.relativePath),
+  }
+}
+
 /**
  * The promotion region drawn small: each row as visitors see it now, with the
  * headline in each place. Answers "what goes where" without opening the site.
@@ -187,25 +224,9 @@ function PromotionStatus() {
     try {
       const client = cms.api.tina
       if (!client) throw new Error('no content API')
-      const data = (await client.request(QUERY, { variables: {} })) as QueryResult
-      const settings = data.settings?._values ?? {}
-      const liveMain = String(settings.liveMainPage ?? '').split('/').pop()?.replace(/\.mdx?$/, '')
-      const home = data.mainPagesConnection.edges.find((e) => e.node._sys.filename === liveMain)?.node._values
-      const pageRows = rowsFrom(settings.promoRows)
-      const now = pacificStamp(new Date())
-      // The path inside Promotions, folder and all, so a promotion kept in a
-      // folder opens from here too. The CMS's own folder placeholder
-      // (.gitkeep) is not a promotion.
-      const docs = data.promosConnection.edges
-        .filter((e) => !e.node._sys.filename.startsWith('.'))
-        .map((e) => ({ id: e.node._sys.relativePath, data: e.node._values }))
-      const offerPages = new Set(data.infoPagesConnection.edges.map((e) => e.node._sys.filename))
-      const homeRows = rowsFrom(home?.promoRows, pageRows)
-      setRows(describeAll(docs, now, { offerPages, homeRows, pageRows }))
-      setPreview({
-        home: previewRows(docs, now, homeRows, 'home', offerPages),
-        pages: previewRows(docs, now, pageRows, 'all-interior', offerPages),
-      })
+      const loaded = await loadPromotions(client)
+      setRows(loaded.rows)
+      setPreview(loaded.preview)
       setCheckedAt(new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))
     } catch {
       setError('The promotions could not be loaded just now. Try again in a moment.')

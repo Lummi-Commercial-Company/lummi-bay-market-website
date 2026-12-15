@@ -1,0 +1,116 @@
+/*
+ * What falls in a holiday look (components/layout/SeasonalLook.tsx; layout in
+ * lib/seasonal.ts fallingLayout). Over the page and under the sticky header,
+ * and never in the way: no pointer events.
+ *
+ * Every shape starts part of the way down (a negative delay), so the screen
+ * is already snowing the moment the layer arrives; the layer fades in over
+ * half a second so it does not pop. Each falls three times and is gone — a
+ * flurry while somebody arrives, not a storm for as long as they read.
+ */
+.layer {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 35;
+  animation: arrive 0.6s ease-out both;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: 3;
+  animation-fill-mode: both;
+  will-change: transform;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  6% {
+    opacity: var(--o, 0.85);
+  }
+  88% {
+    opacity: var(--o, 0.85);
+  }
+  100% {
+    transform: translate3d(var(--drift), 100vh, 0) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+/*
+ * Falling looks start faint and come up to full over the first ten seconds,
+ * so the page is read first and the snow noticed second.
+ */
+.gentle {
+  animation: gentle 10s ease-out both;
+}
+
+@keyframes gentle {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.35;
+  }
+  45% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0.85;
+  }
+}
+
+.shape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: no-repeat center / contain;
+}
+
+/* Light snow: a slow side-to-side sway inside the fall. */
+.sway {
+  animation-name: sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(calc(var(--sway) * -1)) rotate(-15deg);
+  }
+  to {
+    transform: translateX(var(--sway)) rotate(15deg);
+  }
+}
+
+/* Half as many on a phone. */
+@media (max-width: 599px) {
+  .flake:nth-child(2n) {
+    display: none;
+  }
+}
+
+/* A visitor who asked for less motion gets none: the title accents stay. */
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    display: none;
+  }
+}

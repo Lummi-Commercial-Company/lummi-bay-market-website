@@ -123,25 +123,31 @@ function PromoCard({
   eager: boolean
   fill: boolean
 }) {
+  // A tile picture of its own is drawn whole, so words in the artwork are
+  // never cut; the offer page's picture is cropped to the slot (ADR 0023,
+  // Amendment of 14 Dec 2026).
+  const own = Boolean(promo.tileImage)
   return (
     <Link
       href={`/info/${promo.link}`}
-      className={`${styles.promo} ${styles[`s${span}`] ?? ''} ${fill ? styles.fill : ''}`}
+      className={`${styles.promo} ${styles[`s${span}`] ?? ''} ${fill ? styles.fill : ''} ${own ? styles.own : ''}`}
       style={{ '--span': span } as React.CSSProperties}
     >
       {/* One 2400 × 1350 master, cropped top and bottom by every slot; the
           subject lives in the centre 2400 × 480 strip (ADR 0023). */}
       <Image
-        className={styles.img}
-        src={promo.image}
-        alt={promo.alt}
+        className={own ? `${styles.img} ${styles.whole}` : styles.img}
+        src={promo.tileImage ?? promo.image}
+        alt={(own && promo.tileAlt) || promo.alt}
         fill
         sizes={`(min-width: 900px) ${Math.round((span / 12) * REGION_MAX_PX)}px, 100vw`}
         {...(eager ? { priority: true } : { loading: 'lazy' as const })}
       />
       {/* Three text fields, everywhere — live text, not baked into the art,
-          so it is searchable, resizes, and staff can change it (ADR 0023). */}
-      <span className={styles.tx}>
+          so it is searchable, resizes, and staff can change it (ADR 0023).
+          Turned off, they stay for screen readers and search: the link still
+          says where it goes. */}
+      <span className={promo.tileText ? styles.tx : 'visually-hidden'}>
         {promo.eyebrow ? <span className={styles.pe}>{promo.eyebrow}</span> : null}
         <span className={styles.hd}>{promo.headline}</span>
         <span className={styles.cta}>{promo.cta}</span>

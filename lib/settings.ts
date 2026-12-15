@@ -1,3 +1,4 @@
+import { looksFrom } from './seasonal'
 import { cacheLife, cacheTag } from 'next/cache'
 import { CACHE_TAGS } from './cache-tags'
 import { readContentJson } from './content'
@@ -30,7 +31,7 @@ const ALLOWED_PLATFORMS = new Set(['facebook', 'instagram', 'yelp'])
 const SOCIAL_ORDER = ['facebook', 'instagram', 'yelp']
 
 export const DEFAULT_SETTINGS: SiteSettings = {
-  rewards: { appStoreUrl: '', playStoreUrl: '' },
+  rewards: { appStoreUrl: '', playStoreUrl: '', cardImage: '', cardAlt: '' },
   footer: {
     links: [...DEFAULT_FOOTER_LINKS],
     privacy: { ...DEFAULT_PRIVACY_LINK },
@@ -39,6 +40,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   social: [],
   map: { embedCode: '', stillImage: '' },
   alerts: [],
+  seasonal: [],
   backdrop: { enabled: false, opacity: 10, side: 'left', height: 100 },
   pageBackground: pageBackgroundFrom(undefined),
   promoRows: DEFAULT_PROMO_ROWS,
@@ -83,6 +85,9 @@ export async function getSettings(): Promise<SiteSettings> {
     rewards: {
       appStoreUrl: String(rewards.appStoreUrl ?? ''),
       playStoreUrl: String(rewards.playStoreUrl ?? ''),
+      // Checked where it is drawn (lib/rewards-page.ts rewardsCardFrom).
+      cardImage: String(rewards.cardImage ?? ''),
+      cardAlt: String(rewards.cardAlt ?? ''),
     },
     footer: {
       // Checked on the way in: a link naming another Lummi business, or with
@@ -99,6 +104,7 @@ export async function getSettings(): Promise<SiteSettings> {
     // The list, in the order staff put it; which one shows is decided per
     // visit (components/layout/SiteAlert.tsx, lib/notices.ts).
     alerts: noticesFrom(raw),
+    seasonal: looksFrom(raw),
     backdrop: {
       image: backdrop.image ? String(backdrop.image) : undefined,
       enabled: backdrop.enabled === true,

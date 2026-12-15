@@ -1,0 +1,114 @@
+/* /rewards — the card, the intro and the app buttons (owner, 8 Dec 2026). */
+
+.hero {
+  display: grid;
+  gap: var(--sp-5);
+  margin-top: var(--sp-4);
+}
+
+@media (min-width: 640px) {
+  .hero {
+    grid-template-columns: 240px 1fr;
+    align-items: center;
+    gap: var(--sp-6);
+  }
+  .card {
+    margin-inline: 0;
+  }
+}
+
+/* The card art as-is, with a slight tilt and a shadow that follows its rounded
+   corners (drop-shadow, not box-shadow: the corners are transparent). */
+.card {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  margin-inline: auto;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 10px 18px rgb(20 57 107 / 0.22)) drop-shadow(0 2px 4px rgb(20 57 107 / 0.14));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition: transform 0.25s ease;
+  }
+  .hero:hover .card {
+    transform: rotate(-2deg) translateY(-2px);
+  }
+}
+
+.heroText {
+  min-width: 0;
+}
+
+.lead p {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.lead p + p {
+  margin-top: var(--sp-2);
+}
+
+.stores {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+}
+
+/* The stores' official badges, shown at the same height (56px — past the 44px
+   tap target, and above Apple's 40px minimum), never stretched or recoloured. */
+.store {
+  display: inline-block;
+  border-radius: 10px;
+  line-height: 0;
+  transition: transform 0.15s ease;
+}
+
+.store:hover {
+  transform: translateY(-1px);
+}
+
+.store:focus-visible {
+  outline: 3px solid var(--lb-teal);
+  outline-offset: 3px;
+}
+
+.badgeApple,
+.badgeGoogle {
+  display: block;
+  height: 56px;
+  width: auto;
+}
+
+.trademarks {
+  margin: var(--sp-3) 0 0;
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  max-width: 52ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .store {
+    transition: none;
+  }
+  .store:hover {
+    transform: none;
+  }
+}
+
+/* A phone: 48px (still past the 44px tap target and Apple's 40px minimum) so
+   both badges sit side by side on a 360px screen instead of stacking. */
+@media (max-width: 559px) {
+  .badgeApple,
+  .badgeGoogle {
+    height: 48px;
+  }
+}

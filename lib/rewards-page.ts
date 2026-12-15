@@ -1,44 +1,34 @@
-import { splitFrontmatter } from './frontmatter.ts'
+/**
+ * /rewards is a document in the CMS **Pages** list — content/pages/rewards.mdx —
+ * rendered by its own route rather than by app/[slug], because the route adds
+ * what a document cannot hold: the app-store buttons (Settings → Rewards app
+ * links) and the LBM Rewards card (owner, 8 Dec 2026).
+ *
+ * Pure, so it can be tested.
+ */
+export const REWARDS_SLUG = 'rewards'
+
+/** Used only if content/pages/rewards.mdx is missing or has no title. */
+export const DEFAULT_REWARDS_TITLE = 'Lummi Bay Market Rewards'
+
+export { splitLead } from './route-page.ts'
+
+/** The card art shipped with the site, used when Settings names none. */
+export const DEFAULT_REWARDS_CARD = { src: '/brand/lbm-rewards-card.png', alt: 'The LBM Rewards card' }
 
 /**
- * The words on /rewards — the `rewardsPage` collection, one document at
- * content/rewards/rewards.mdx, so staff change them in the CMS rather than a
- * developer changing the page (owner, 7 Dec 2026).
- *
- * Only the words. The app-store buttons stay in Settings → Rewards app links
- * and the price block stays in the route, so a document cannot lose either.
- * A missing or unreadable file falls back to the title and intro the page
- * shipped with, and an empty body: the page still renders its buttons.
- *
- * Pure, so it can be tested; the cached read is `getRewardsPage()` in
- * lib/pages.ts beside the other page documents.
+ * The card picture from Settings → Rewards (owner, 9 Dec 2026). Only a path on
+ * this site is used — the image optimiser serves nothing else (next.config.js,
+ * no remotePatterns) — so a blank or outside address falls back to the shipped
+ * card, and an outside one is reported rather than drawn.
  */
-export interface RewardsPageDoc {
-  title: string
-  intro: string
-  seoDescription: string
-  body: string
-}
-
-export const REWARDS_PAGE_FILE = 'rewards/rewards.mdx'
-
-export const DEFAULT_REWARDS_PAGE: RewardsPageDoc = {
-  title: 'Lummi Bay Market Rewards',
-  intro: 'Earn on fuel and in the store, and get member offers at all three locations.',
-  seoDescription: 'The Lummi Bay Market rewards app — points on fuel and in the store.',
-  body: '',
-}
-
-const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '')
-
-/** Pure: the file's text → the page's words, defaults where a field is blank. */
-export function rewardsPageFrom(raw: string | null): RewardsPageDoc {
-  if (raw === null) return DEFAULT_REWARDS_PAGE
-  const { data, body } = splitFrontmatter(raw)
-  return {
-    title: text(data.title) || DEFAULT_REWARDS_PAGE.title,
-    intro: text(data.intro) || DEFAULT_REWARDS_PAGE.intro,
-    seoDescription: text(data.seoDescription) || DEFAULT_REWARDS_PAGE.seoDescription,
-    body,
+export function rewardsCardFrom(rewards: { cardImage?: string; cardAlt?: string }): { src: string; alt: string } {
+  const src = (rewards.cardImage ?? '').trim()
+  const alt = (rewards.cardAlt ?? '').trim() || DEFAULT_REWARDS_CARD.alt
+  if (!src) return { src: DEFAULT_REWARDS_CARD.src, alt }
+  if (!src.startsWith('/') || src.startsWith('//')) {
+    console.error(`[rewards] card picture "${src}" is not a file on this site; showing the default card`)
+    return { src: DEFAULT_REWARDS_CARD.src, alt }
   }
+  return { src, alt }
 }

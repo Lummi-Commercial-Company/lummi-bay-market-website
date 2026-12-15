@@ -75,8 +75,10 @@ export interface LocationDoc {
   inside: string[]
   truckStop?: TruckStopRecord
   hero?: { image?: string; alt?: string }
-  /** MDX body, unparsed. Not rendered in Phase 1. */
+  /** "About this store": the words on its page, Markdown (buttons included, lib/text-buttons.ts). */
   body?: string
+  /** "Buttons and extra sections": rendered under the store's details. */
+  blocks: PageBlock[]
 }
 
 /** One place's posted prices. A grade absent here is a grade not sold. */
@@ -137,7 +139,7 @@ export interface PageBackdropSettings {
 }
 
 export interface SiteSettings {
-  rewards: { appStoreUrl: string; playStoreUrl: string }
+  rewards: { appStoreUrl: string; playStoreUrl: string; cardImage: string; cardAlt: string }
   footer: {
     /**
      * Every link in the four columns, in order, each placed under one column
@@ -154,6 +156,8 @@ export interface SiteSettings {
   map: { embedCode: string; stillImage: string }
   /** Every saved notice, in the order staff put them. The bar shows the first live one. */
   alerts: SiteAlertDoc[]
+  /** Holiday looks, in list order (lib/seasonal.ts). */
+  seasonal: import('./seasonal').SeasonalLook[]
   backdrop: PageBackdropSettings
   /** The full-page background, tiled or filling the page (ADR 0031). */
   pageBackground: PageBackgroundSettings

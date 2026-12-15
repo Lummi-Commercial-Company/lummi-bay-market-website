@@ -3,7 +3,8 @@ import { CACHE_TAGS } from './cache-tags'
 import { listContentFiles, readContentFile } from './content'
 import { splitFrontmatter } from './frontmatter'
 import { asRowLayouts } from './promo-rows'
-import { REWARDS_PAGE_FILE, rewardsPageFrom, type RewardsPageDoc } from './rewards-page'
+import { isSafeLinkUrl } from './rich-text-links'
+import { ROUTE_OWNED_SLUGS } from './route-page'
 import type { InfoPageDoc, MainPageDoc, PageBlock, PageCtaButton, PageDoc, PageFaqItem } from './types'
 
 /**
@@ -43,6 +44,12 @@ const RESERVED_SLUGS = new Set([
 /** `/privacy` is a permanent URL in two app store listings (ADR 0026). */
 export const PRIVACY_SLUG = 'privacy'
 
+// ROUTE_OWNED_SLUGS (lib/route-page.ts): documents in content/pages that a route
+// of their own renders. Edited in the CMS Pages list like any page, but
+// app/[slug] does not serve them and getPages() does not list them, so nothing
+// shows them twice. Each is also in RESERVED_SLUGS; being route-owned is what
+// stops that being an error.
+
 function asString(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
@@ -60,8 +67,13 @@ function asCtaButtons(value: unknown): PageCtaButton[] {
     if (!record) continue
     const label = asString(record.label).trim()
     const href = asString(record.href).trim()
-    // No destination, no button. The site never renders href="#".
+    // No destination, no button. The site never renders href="#", nor an
+    // address a link in the text could not have (lib/rich-text-links.ts).
     if (!label || !href) continue
+    if (!isSafeLinkUrl(href)) {
+      console.error(`[pages] button "${label}" left out: "${href}" is not an address it can go to`)
+      continue
+    }
     out.push({ label, href })
   }
   return out
@@ -189,6 +201,7 @@ export async function getPages(): Promise<PageDoc[]> {
 
   for (const file of files) {
     const slug = file.replace(/\.mdx?$/, '')
+    if (ROUTE_OWNED_SLUGS.has(slug)) continue
     if (RESERVED_SLUGS.has(slug)) {
       console.error(
         `[pages] content/pages/${file} uses the reserved address "/${slug}", which another route already owns. It will not render. Rename the file.`
@@ -318,15 +331,21 @@ export async function getInfoPage(slug: string): Promise<InfoPageDoc | undefined
   return (await getInfoPages()).find((page) => page.slug === slug)
 }
 
-/* ===========================================================================
-   The /rewards page's words — the `rewardsPage` collection (one document)
-   =========================================================================== */
-
-export async function getRewardsPage(): Promise<RewardsPageDoc> {
+/**
+ * A Pages document that its own route renders (ROUTE_OWNED_SLUGS): /rewards,
+ * /locations, /truck-stop and /fuel-prices. Undefined when the file is missing
+ * or has no title; the route then falls back rather than 404ing a page the header links to on every screen.
+ */
+export async function getRouteOwnedPage(slug: string): Promise<PageDoc | undefined> {
   'use cache'
   cacheTag(CACHE_TAGS.pages)
   cacheLife('max')
-  const raw = await readContentFile(REWARDS_PAGE_FILE)
-  if (raw === null) console.error(`[rewards] content/${REWARDS_PAGE_FILE} is missing; showing the defaults`)
-  return rewardsPageFrom(raw)
+  if (!ROUTE_OWNED_SLUGS.has(slug)) return undefined
+  const raw = await readContentFile(`pages/${slug}.mdx`)
+  if (!raw) {
+    console.error(`[pages] content/pages/${slug}.mdx is missing; /${slug} shows its fallback`)
+    return undefined
+  }
+  const { data, body } = splitFrontmatter(raw)
+  return toPage(slug, data, body) ?? undefined
 }

@@ -65,7 +65,7 @@
 
 /* ---- Navigation -------------------------------------------------------- */
 /* Desktop only. Below 768px the three items are behind the ☰ menu, because a
-   phone header cannot hold the lockup, three links and the Get the App pill:
+   phone header cannot hold the lockup, three links and the Rewards pill:
    it needs about 430px and clipped the pill on every common phone (ADR 0029). */
 .nav {
   display: none;
@@ -374,7 +374,7 @@
   }
 }
 
-/* "Get the App" at 375px and up; "App" below 370px (spec sheet). */
+/* "LBM Rewards App" at 370px and up (owner, 9 Dec 2026; was "Get the App"); "App" below 370px (spec sheet). */
 .pillLong {
   display: none;
 }

@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import buttonStyles from '@/components/pages/TextButtons.module.css'
+import { readButtonLine, type TextButton } from './text-buttons'
 
 /**
  * A deliberately small Markdown renderer.
@@ -26,7 +28,9 @@ import type { ReactNode } from 'react'
  *   - a backslash before punctuation (`\*`, `\[`) shows that character.
  *
  * NOT supported, on purpose: tables, images, footnotes, reference links, HTML
- * blocks, nested lists, setext headings, JSX/MDX expressions.
+ * blocks, nested lists, setext headings, JSX/MDX expressions — with one
+ * exception, the editor's Button item, a line of its own read by
+ * lib/text-buttons.ts into a real link styled as a button.
  *
  * Heading levels: the page's `<h1>` is the page title, printed by the route.
  * A `#` in a body would therefore be a SECOND h1, which breaks the heading
@@ -41,6 +45,8 @@ type Block =
   | { kind: 'list'; ordered: boolean; items: string[] }
   | { kind: 'quote'; text: string }
   | { kind: 'rule' }
+  /** One or more buttons in a row: lines the editor's Button item wrote (lib/text-buttons.ts). */
+  | { kind: 'buttons'; items: TextButton[] }
 
 /** Stands for a hard line break inside a paragraph until it is rendered. */
 const LINE_BREAK = '\u2028'
@@ -108,6 +114,16 @@ export function parseMarkdownBlocks(source: string): Block[] {
 
     if (line === '') {
       flushParagraph()
+      continue
+    }
+
+    const button = readButtonLine(line, decodeEntities)
+    if (button !== undefined) {
+      flushParagraph()
+      const last = blocks[blocks.length - 1]
+      // Buttons one after another sit side by side, a blank line apart or not.
+      if (button && last?.kind === 'buttons') last.items.push(button)
+      else if (button) blocks.push({ kind: 'buttons', items: [button] })
       continue
     }
 
@@ -222,11 +238,16 @@ function renderInline(source: string, keyPrefix: string): ReactNode[] {
  * site's URL being handed to the destination in a `Referer` header, which is
  * the quietest way a no-tracking site leaks where a visitor came from.
  */
-function MarkdownLink({ href, children }: { href: string; children: ReactNode }) {
+function MarkdownLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   const isInternal = href.startsWith('/') || href.startsWith('#')
-  if (isInternal) return <Link href={href}>{children}</Link>
+  if (isInternal)
+    return (
+      <Link href={href} className={className}>
+        {children}
+      </Link>
+    )
   return (
-    <a href={href} rel="noreferrer">
+    <a href={href} rel="noreferrer" className={className}>
       {children}
     </a>
   )
@@ -255,6 +276,16 @@ export function Markdown({ source, className }: { source: string; className?: st
             )
           case 'rule':
             return <hr key={key} />
+          case 'buttons':
+            return (
+              <div key={key} className={buttonStyles.row}>
+                {block.items.map((button, buttonIndex) => (
+                  <MarkdownLink key={`${key}-${buttonIndex}`} href={button.href} className={buttonStyles.button}>
+                    {button.label}
+                  </MarkdownLink>
+                ))}
+              </div>
+            )
           case 'list':
             return block.ordered ? (
               <ol key={key}>

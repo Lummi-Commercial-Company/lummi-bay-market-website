@@ -4,6 +4,11 @@ import { Suspense } from 'react'
 import styles from '../page.module.css'
 import { PromoSlot } from '@/components/promos/PromoRegion'
 import { getLocations } from '@/lib/locations'
+import { PageBlocks } from '@/components/pages/PageBlocks'
+import sectionStyles from '@/components/pages/PageSections.module.css'
+import { Markdown } from '@/lib/markdown'
+import { getRouteOwnedPage } from '@/lib/pages'
+import { routePageMeta, splitLead } from '@/lib/route-page'
 import {
   allPriceRows,
   columnsFor,
@@ -14,11 +19,19 @@ import {
   latestUpdated,
 } from '@/lib/fuel-prices'
 
-export const metadata: Metadata = {
+const SLUG = 'fuel-prices'
+
+/** Shown only if content/pages/fuel-prices.mdx is missing or a field is blank. */
+const FALLBACK = {
   title: 'Fuel prices',
+  tabTitle: 'Fuel prices',
   description:
     'Posted regular, diesel and DEF prices at every Lummi Bay Market location and the Exit 260 Truck Stop.',
-  alternates: { canonical: '/fuel-prices' },
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = routePageMeta(await getRouteOwnedPage(SLUG), FALLBACK)
+  return { title, description, alternates: { canonical: '/fuel-prices' } }
 }
 
 /**
@@ -28,18 +41,29 @@ export const metadata: Metadata = {
  *
  * The heading and the shell prerender; the table itself resolves per request,
  * so a published price is live here immediately (ADR 0024).
+ *
+ * The title and text are a document in the CMS Pages list,
+ * content/pages/fuel-prices.mdx (owner, 9 Dec 2026). Text before its first
+ * heading is an intro above the table; the rest — the fine print, as a quote —
+ * goes under it, after the "Updated" line.
  */
-export default function FuelPricesPage() {
+export default async function FuelPricesPage() {
+  const page = await getRouteOwnedPage(SLUG)
+  const { lead, rest } = splitLead(page?.body ?? '')
+
   return (
     <div className={styles.pagegrid}>
       <div className={styles.maincol}>
-        <h1>Fuel prices</h1>
+        <h1>{page?.title ?? FALLBACK.title}</h1>
+        <Markdown source={lead} className={styles.lede} />
         <Suspense fallback={<p className={styles.lede}>Loading today&rsquo;s prices…</p>}>
           <PriceTable />
         </Suspense>
+        <Markdown source={rest} className={sectionStyles.prose} />
+        <PageBlocks blocks={page?.blocks ?? []} />
       </div>
 
-      <PromoSlot target={{}} />
+      <PromoSlot target={{ key: `pages/${SLUG}`, allowAllInterior: page?.showPromos ?? true }} rows={page?.promoRows} />
     </div>
   )
 }
@@ -88,10 +112,7 @@ async function PriceTable() {
         </tbody>
       </table>
 
-      <p className={styles.note}>
-        {updated ? <>Updated {updated}. </> : null}
-        Prices subject to change. Only regular, diesel and DEF are posted here.
-      </p>
+      {updated ? <p className={styles.overrideNote}>Updated {updated}.</p> : null}
     </>
   )
 }

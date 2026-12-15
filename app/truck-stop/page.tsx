@@ -10,12 +10,25 @@ import { LiveHours } from '@/components/locations/LiveHours'
 import { LocationList } from '@/components/locations/LocationList'
 import { PromoSlot } from '@/components/promos/PromoRegion'
 import { getLocation } from '@/lib/locations'
+import { PageBlocks } from '@/components/pages/PageBlocks'
+import sectionStyles from '@/components/pages/PageSections.module.css'
+import { Markdown } from '@/lib/markdown'
+import { getRouteOwnedPage } from '@/lib/pages'
+import { routePageMeta, splitLead } from '@/lib/route-page'
 
-export const metadata: Metadata = {
-  title: 'Truck Stop',
+const SLUG = 'truck-stop'
+
+/** Shown only if content/pages/truck-stop.mdx is missing or a field is blank. */
+const FALLBACK = {
+  title: 'Truck Stop at Exit 260',
+  tabTitle: 'Truck Stop',
   description:
     'Diesel lanes, DEF, a small c-store, driver lounge, showers and truck parking at Exit 260, open 24 hours.',
-  alternates: { canonical: '/truck-stop' },
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { title, description } = routePageMeta(await getRouteOwnedPage(SLUG), FALLBACK)
+  return { title, description, alternates: { canonical: '/truck-stop' } }
 }
 
 /**
@@ -23,20 +36,24 @@ export const metadata: Metadata = {
  * a wing of the store. It has its own phone, its own hours, its own amenities
  * and its own hours overrides — the store closing early on a holiday while the
  * diesel lanes stay open all night is the normal outcome, not an edge case.
+ *
+ * The title, intro and any extra text are a document in the CMS Pages list,
+ * content/pages/truck-stop.mdx (owner, 9 Dec 2026). Text before its first
+ * heading is the intro; the rest, and any extra sections, follow the badges.
+ * Address, hours, phone and amenities stay on the Exit 260 Location.
  */
 export default async function TruckStopPage() {
   const exit260 = await getLocation('exit-260')
   const truckStop = exit260?.truckStop
   if (!exit260 || !truckStop) notFound()
+  const page = await getRouteOwnedPage(SLUG)
+  const { lead, rest } = splitLead(page?.body ?? '')
 
   return (
     <div className={styles.pagegrid}>
       <div className={styles.maincol}>
-        <h1>Truck Stop at Exit 260</h1>
-        <p className={styles.lede}>
-          A fuel station for truckers, with its own small c-store — right off I-5 at
-          Exit 260.
-        </p>
+        <h1>{page?.title ?? FALLBACK.title}</h1>
+        <Markdown source={lead} className={styles.lede} />
 
         {/* The Truck Stop's own main photo (Location Details → Truck Stop →
             Truck Stop main photo). Nothing when none is uploaded. */}
@@ -64,7 +81,7 @@ export default async function TruckStopPage() {
         </Suspense>
       </FuelPriceRail>
 
-      <PromoSlot target={{}} />
+      <PromoSlot target={{ key: `pages/${SLUG}`, allowAllInterior: page?.showPromos ?? true }} rows={page?.promoRows} />
 
       <div className={styles.rest}>
         {/* The details run the full page width, under the title, photo and
@@ -98,6 +115,9 @@ export default async function TruckStopPage() {
         {/* The Truck Stop's badges come from its own record, never merged
             with the store's (docs/proofs/amenity-badges.html). */}
         <AmenityBadges amenities={truckStop.amenities} />
+
+        <Markdown source={rest} className={sectionStyles.prose} />
+        <PageBlocks blocks={page?.blocks ?? []} />
 
         {/* The page's subject is the Truck Stop, so the callout is dropped —
             and ONLY the callout. Exit 260 is a different store at the same

@@ -1,11 +1,16 @@
 import React, { useEffect } from 'react'
 import type { ScreenPlugin, TinaCMS } from 'tinacms'
+import { PromoPagesScreen } from './promo-pages'
 import { PromotionStatusScreen } from './promo-status'
 
 /**
  * The SITE section of the CMS menu, in the owner's order (30 Sep 2026):
  *
- *   Site Settings · Promotion Status · Media Manager · Header Motif Groups
+ *   Site Settings · Promotion Status · Promo Pages · Media Manager · Header Motif Groups
+ *
+ * Promo Pages (owner, 9 Dec 2026) is the grouped list of promotions with
+ * folder delete (tina/fields/promo-pages.tsx); Tina's plain list of the same
+ * files stays under Collections as "Promo Pages: all files".
  *
  * The owner asked for Promotion Status first. Tina always draws its "global"
  * collections — Site Settings — above every screen, and offers no way to
@@ -56,8 +61,9 @@ const HeaderMotifsShortcut: ScreenPlugin = {
 export function arrangeSiteMenu(cms: TinaCMS) {
   const screens = cms.plugins.findOrCreateMap<ScreenPlugin>('screen')
   const media = screens.find('Media Manager')
-  for (const name of [PromotionStatusScreen.name, 'Media Manager', HeaderMotifsShortcut.name]) screens.remove(name)
+  for (const name of [PromotionStatusScreen.name, PromoPagesScreen.name, 'Media Manager', HeaderMotifsShortcut.name]) screens.remove(name)
   screens.add(PromotionStatusScreen)
+  screens.add(PromoPagesScreen)
   if (media) screens.add(media)
   screens.add(HeaderMotifsShortcut)
   return cms

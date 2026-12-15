@@ -1,16 +1,24 @@
 {
   "$comment": "Seed values supplied by the client 17 Sep 2026; the Play Store URL confirmed by the client 17 Sep 2026. See content/settings/README.md before editing or before wiring this into the TinaCMS schema.",
-  "alerts": [
+  "seasonal": [
     {
       "active": true,
-      "headline": "Our 6th Anniversary Celebration Starts Oct. 1",
-      "detail": "Play the game. Win prizes. Come in for special deals.",
-      "link": ""
+      "theme": "newyear",
+      "startsAt": "12/31/2026",
+      "endsAt": "01/01/2027"
+    },
+    {
+      "active": true,
+      "theme": "winter",
+      "startsAt": "12/01/2026",
+      "endsAt": "01/02/2027"
     }
   ],
   "rewards": {
     "appStoreUrl": "https://apps.apple.com/us/app/lummi-bay-market/id6744988483",
-    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rovertown.lummi"
+    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.rovertown.lummi",
+    "cardImage": "/uploads/brand/lbm-rewards-card.png",
+    "cardAlt": "The LBM Rewards card"
   },
   "footer": {
     "links": [

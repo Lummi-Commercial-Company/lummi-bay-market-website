@@ -328,3 +328,35 @@ function RichTextWithLinks(props: Record<string, unknown>) {
 }
 
 export const RichTextWithLinksField = RichTextWithLinks as never
+
+/**
+ * A "Where it goes" box for a button (owner, 9 Dec 2026): the same page list
+ * as the Links panel — every page made under Pages, each Location, each offer
+ * — or a typed address. Says so when an address would not be drawn.
+ */
+function SiteLink(props: Record<string, unknown>) {
+  const input = props.input as { value: string | null; onChange: (value: string) => void; name: string }
+  const field = props.field as { label?: string; description?: string }
+  const pages = useSitePages()
+  const value = input.value ?? ''
+  const id = `site-link-${String(input.name).replace(/[^\w-]/g, '-')}`
+  return (
+    <div style={{ margin: '0 8px 16px' }}>
+      {field.label ? (
+        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#1f2937', marginBottom: 4 }}>{field.label}</label>
+      ) : null}
+      <div style={ui.line}>
+        <AddressInput id={id} value={value} onChange={(next) => input.onChange(next.trim())} pages={pages} />
+      </div>
+      {value && !isSafeLinkUrl(value) ? (
+        <p style={{ ...ui.error, marginTop: 4 }}>
+          Use a page on this site starting with / (for example /food-menu), or a full address starting with https://,
+          mailto: or tel:. Until then the button is not shown.
+        </p>
+      ) : null}
+      {field.description ? <p style={{ ...ui.note, margin: '4px 0 0' }}>{field.description}</p> : null}
+    </div>
+  )
+}
+
+export const SiteLinkField = SiteLink as never

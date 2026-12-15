@@ -50,34 +50,40 @@
   object-position: center;
 }
 
-/* The text block sits at the bottom left of the picture, on a shade drawn
-   behind the words only: it fades out above them and to their right, so the
-   rest of the frame stays clear — on a full-width promo about three quarters
-   of the picture has no shade at all. Its floor is 80% navy-deep where any
-   text sits: over a white photograph that is 5.6:1 for bone text, where the
-   proof's left-to-right scrim fell to 3.4:1 under the end of a long headline.
-   Contrast, not geometry — the ADR 0023 "busy image" note. */
+/* A tile picture of its own: shown whole, on the card's navy. */
+.whole {
+  object-fit: contain;
+}
+
+/* The text sits in one solid navy band across the bottom of the tile (owner,
+   15 Dec 2026, replacing the shade that faded out above and to the right):
+   the small heading and headline on the left, the button at the right-hand
+   end, and the band only as tall as the two lines plus 5px above and below.
+   Solid navy-deep is 9.9:1 for bone text over any picture. Artwork keeps its
+   own words out of the bottom 40px. */
 .tx {
   position: absolute;
   left: 0;
+  right: 0;
   bottom: 0;
-  max-width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  /* 16px on top, not the proof's 13: the shade fades in over the top 10px,
-     and the eyebrow must already sit on the full 80%. The block is 92px —
-     the approved 89 plus that 3px. */
-  padding: 16px 48px 13px 14px;
-  background: linear-gradient(
-    to top,
-    rgb(20 57 107 / 0.9) 0,
-    rgb(20 57 107 / 0.8) calc(100% - 10px),
-    rgb(20 57 107 / 0) 100%
-  );
-  /* The right-hand fade. It lives in the 48px padding, so no text is in it. */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  padding: 5px 14px;
+  background: var(--lb-navy-deep);
+}
+
+.tx .pe,
+.tx .hd {
+  grid-column: 1;
+}
+
+.tx .cta {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
 }
 
 /* Bone, not the proof's teal: teal on the scrim measured 2.5:1 over a light
@@ -87,7 +93,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lb-bone);
-  margin-bottom: 4px;
+  margin-bottom: 1px;
 }
 
 .hd {
@@ -100,7 +106,6 @@
    Truck Stop button already use (ADR 0014): cedar against navy is 2.43:1, so
    the ring carries the control's boundary. */
 .cta {
-  margin-top: 9px;
   padding: 6px 11px;
   border-radius: 99px;
   background: var(--lb-cedar);
@@ -116,20 +121,20 @@
   text-decoration: underline;
 }
 
-@media (prefers-contrast: more) {
-  .tx {
-    background: rgb(20 57 107 / 0.96);
-    padding: 13px 14px;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-
 /* A tablet held upright: still one column, but a 16:9 slot 800px wide is a
    wall. 5:2 sits inside the ladder's range and is a clean crop of the master. */
 @media (min-width: 560px) {
   .promo {
     aspect-ratio: 5 / 2;
+  }
+}
+
+/* Below desktop every tile is one column. A tile picture of its own is made
+   3:1 (the CMS asks for 1800 x 600), so the tile takes that shape instead of
+   showing it inside navy bands (owner, 14 Dec 2026). */
+@media (max-width: 899px) {
+  .own {
+    aspect-ratio: 3 / 1;
   }
 }
 

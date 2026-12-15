@@ -2,6 +2,7 @@ import { defineConfig } from 'tinacms'
 import type { Collection, Template, TinaField } from 'tinacms'
 import { MOTIF_LIMITS } from '../lib/motif-check'
 import { noticeState, toNotice } from '../lib/notices'
+import { lookState, THEMES, toLook } from '../lib/seasonal'
 import { pacificStamp } from '../lib/pacific-time'
 import { OPACITY, SCALE } from '../lib/page-background'
 import { MAX_PROMO_ROWS, parseWhen, ROW_LAYOUTS } from '../lib/promos'
@@ -12,7 +13,7 @@ import { DateField, DateTimeField } from './fields/date-field'
 import { onOffField } from './fields/on-off-field'
 import { HeadlineField } from './fields/promo-status'
 import { warnWhenCmsUpdated } from './fields/stale-cms'
-import { RichTextWithLinksField } from './fields/rich-text-links'
+import { RichTextWithLinksField, SiteLinkField } from './fields/rich-text-links'
 import { arrangeSiteMenu } from './fields/site-menu'
 
 /**
@@ -138,6 +139,31 @@ const hoursOverridesField: TinaField = {
 }
 
 /**
+ * A button inside a block of text (owner, 9 Dec 2026): "Food menu →" in the
+ * middle of a store's description. Tina writes it into the text as
+ * `<Button label="…" href="…" />` on its own line, and lib/markdown.tsx draws
+ * it — the only tag that reader understands; anything else stays plain text.
+ */
+const buttonFields: TinaField[] = [
+  { type: 'string', name: 'label', label: 'Button text', required: true },
+  {
+    type: 'string',
+    name: 'href',
+    label: 'Where it goes',
+    description: 'Pick a page on this site (a food menu made under Pages, a location…), or type a full address starting with https://.',
+    required: true,
+    ui: { component: SiteLinkField },
+  },
+]
+
+const textButtonTemplate: Template = {
+  name: 'Button',
+  label: 'Button',
+  // isTitle: the card in the text reads "Button: Food menu", not just "Button".
+  fields: [{ ...buttonFields[0], isTitle: true } as TinaField, buttonFields[1] as TinaField],
+}
+
+/**
  * The closed set of page blocks. Adding to this list is an engineering change,
  * on purpose: a page built from arbitrary HTML is a page that can lose the
  * header, the footer or the waterline.
@@ -152,8 +178,9 @@ const pageBlocks: Template[] = [
         type: 'rich-text',
         name: 'body',
         label: 'Text',
-        description: 'Headings, paragraphs, lists and links.',
+        description: 'Headings, paragraphs, lists, links and buttons.',
         isBody: false,
+        templates: [textButtonTemplate],
         ui: { component: RichTextWithLinksField },
       },
     ],
@@ -276,12 +303,10 @@ const pageBlocks: Template[] = [
         type: 'object',
         name: 'buttons',
         label: 'Buttons',
+        description: 'Buttons side by side, for example "Food menu" and "Order ahead". Each goes to a page made under Pages, or to any web address.',
         list: true,
         ui: { itemProps: (item) => ({ label: item?.label ?? 'New button' }) },
-        fields: [
-          { type: 'string', name: 'label', label: 'Button text', required: true },
-          { type: 'string', name: 'href', label: 'Where it goes', required: true },
-        ],
+        fields: buttonFields,
       },
     ],
   },
@@ -333,6 +358,7 @@ const pageBodyField: TinaField = {
   description:
     'The main text of this page — headings, paragraphs, lists and links. It renders directly under the page title, above any extra sections below.',
   isBody: true,
+  templates: [textButtonTemplate],
   // Tina's editor plus a Links panel: Tina 3.14 cannot edit or remove an
   // existing link itself (tina/fields/rich-text-links.tsx).
   ui: { component: RichTextWithLinksField },
@@ -507,6 +533,27 @@ const locations: Collection = {
       list: true,
       ui: { itemProps: (item) => ({ label: item?.page ? String(item.page).split('/').pop()?.replace(/\.mdx?$/, '') : 'Choose a page' }) },
       fields: [{ type: 'reference', name: 'page', label: 'Page', collections: ['pages'] }],
+    },
+    {
+      // The store's own words on its page (owner, 9 Dec 2026), under the name
+      // and photo. Buttons can sit inside it — "Food menu", "Order ahead".
+      type: 'rich-text',
+      name: 'body',
+      label: 'About this store (text on its page)',
+      description:
+        'A few sentences about this store for its page: what is here, what it is known for. Headings, lists, links and buttons work. Shown under the name and photo; leave it empty and the page simply has no text there.',
+      isBody: true,
+      templates: [textButtonTemplate],
+      ui: { component: RichTextWithLinksField },
+    },
+    {
+      type: 'object',
+      name: 'blocks',
+      label: 'Buttons and extra sections (on its page)',
+      description:
+        'Added under the store’s address, hours and phone. Pick "Button row" for buttons to a food menu or any page made under Pages.',
+      list: true,
+      templates: pageBlocks,
     },
     {
       type: 'object',
@@ -877,7 +924,8 @@ const infoPages: Collection = {
  */
 const promos: Collection = {
   name: 'promos',
-  label: 'Promo Pages',
+  // "Promo Pages" in the Site menu is the grouped screen (tina/fields/promo-pages.tsx).
+  label: 'Promo Pages: all files',
   path: 'content/promos',
   format: 'mdx',
   fields: [
@@ -907,8 +955,9 @@ const promos: Collection = {
     {
       type: 'image',
       name: 'image',
-      label: 'Picture',
-      description: 'One wide image, 2400 by 1350 or larger. The site crops it to fit wherever it appears.',
+      label: 'Picture on the offer page',
+      description:
+        'One wide image, 2400 by 1350 or larger, shown at the top of the offer page this promotion links to. The tiles use it too, cropped to fit, unless you add a tile picture below.',
       required: true,
     },
     {
@@ -917,6 +966,28 @@ const promos: Collection = {
       label: 'Describe the picture',
       description: 'One short sentence, for people using a screen reader.',
       required: true,
+    },
+    {
+      type: 'image',
+      name: 'tileImage',
+      label: 'Picture on the promotion tiles (optional)',
+      description:
+        'The tile on the home page and the other pages. Leave empty to use the offer page picture. Best at 1800 by 600 (3 wide by 1 tall): it is shown whole, never cropped, so words drawn into it stay readable. In other tile shapes the leftover space is navy.',
+    },
+    {
+      type: 'string',
+      name: 'tileAlt',
+      label: 'Describe the tile picture',
+      description:
+        'One short sentence for screen readers, including any words drawn into the picture. Leave empty to use the description above.',
+    },
+    {
+      type: 'boolean',
+      name: 'tileText',
+      ui: { component: onOffField({ on: 'words shown over the tile', off: 'picture only', unsetIs: true }) },
+      label: 'Words over the tile',
+      description:
+        'On: the small heading, headline and button sit over the tile picture on a navy shade. Turn off when the tile picture has its own words — the tile then shows the picture alone, and the whole tile is still the link.',
     },
     {
       type: 'reference',
@@ -1332,12 +1403,79 @@ const settings: Collection = {
       ],
     },
     {
+      // Holiday looks (owner, 10 Dec 2026): a little seasonal flair on every
+      // page, scheduled like notices. The themes are a closed list with art
+      // drawn for this site (lib/seasonal.ts); nothing here touches the logo,
+      // the header motifs or the background art.
+      type: 'object',
+      name: 'seasonal',
+      label: 'Holiday looks (a little seasonal decoration on every page)',
+      description:
+        'Pick a look and the dates it runs, in Pacific time — it switches itself on and off. Schedule the whole year ahead if you like. If two overlap, the one higher in this list shows. Visitors whose phone or computer is set to reduce motion see no falling snow; the small accents by the page titles stay.',
+      list: true,
+      ui: {
+        itemProps: (item) => {
+          const look = toLook(item)
+          if (!look) return { label: 'New holiday look' }
+          const state = lookState(look, pacificStamp(new Date()))
+          const tag = { live: '● Showing now', scheduled: 'Scheduled', ended: 'Ended', off: 'Off' }[state]
+          const when = [look.startsAt, look.endsAt].filter(Boolean).join(' – ')
+          return { label: `${tag} — ${THEMES[look.theme].label.split(' — ')[0]}${when ? ` (${when})` : ''}` }
+        },
+        defaultItem: { active: true, theme: 'winter' },
+      },
+      fields: [
+        {
+          type: 'boolean',
+          name: 'active',
+          ui: { component: onOffField({ on: 'showing within its dates', off: 'not showing' }) },
+          label: 'Show this look',
+          description: 'Off takes it down straight away, whatever the dates say.',
+        },
+        {
+          type: 'string',
+          name: 'theme',
+          label: 'Look',
+          options: Object.entries(THEMES).map(([value, theme]) => ({ value, label: theme.label })),
+          required: true,
+        },
+        {
+          type: 'string',
+          name: 'startsAt',
+          label: 'Starts (MM/DD/YYYY)',
+          description: 'For example 12/01/2026. Leave blank to start as soon as it is switched on.',
+          ui: { component: DateTimeField, validate: dateOrDateTime },
+        },
+        {
+          type: 'string',
+          name: 'endsAt',
+          label: 'Ends (MM/DD/YYYY)',
+          description: 'For example 01/02/2027 runs to the end of that day. Leave blank to run until it is switched off.',
+          ui: { component: DateTimeField, validate: dateOrDateTime },
+        },
+      ],
+    },
+    {
       type: 'object',
       name: 'rewards',
-      label: 'Rewards app links',
+      label: 'Rewards page: app links and card',
       fields: [
         { type: 'string', name: 'appStoreUrl', label: 'Apple App Store link' },
         { type: 'string', name: 'playStoreUrl', label: 'Google Play link' },
+        {
+          type: 'image',
+          name: 'cardImage',
+          label: 'LBM Rewards card picture',
+          description:
+            'The card shown beside the intro on the Rewards page, about 240px wide and slightly tilted. A PNG with a transparent background and rounded corners looks best; a wide card shape (about 8 wide by 5 tall) fits the space. Leave empty to show the standard LBM Rewards card.',
+        },
+        {
+          type: 'string',
+          name: 'cardAlt',
+          label: 'Describe the card picture',
+          description:
+            'One short phrase for people using a screen reader, for example "The LBM Rewards card". Leave empty to use that.',
+        },
       ],
     },
     {
